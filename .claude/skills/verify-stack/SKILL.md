@@ -29,7 +29,13 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-Also verify you are in the repo root (relative default paths depend on it).
+Also verify: you are in the repo root (relative default paths depend on it), and the personal
+profile exists. It is gitignored and the test suite never creates it, so copy the example if the
+CLI or server needs one:
+
+```bash
+cp -n config/user_profile.yaml.example config/user_profile.yaml
+```
 
 Only if failures survive a clean environment are they real.
 
@@ -84,7 +90,7 @@ Full procedure lives in `docs/planner/parity-debugging.md`; the short version:
 python3 scripts/export_planner_debug_artifacts.py \
   --profile config/user_profile.yaml \
   --recipes data/recipes/recipes.json \
-  --ingredients data/ingredients/custom_ingredients.json \
+  --ingredients data/reference/ingredient_nutrition.json \
   --days 1 --out-dir debug_artifacts/
 ```
 

@@ -24,11 +24,15 @@ function sampleExcluded(r) {
     Vegetarian: meat,
     Vegan: meat || dairy || ingredients.includes('egg'),
     'Gluten-free': wheat,
-    'Wheat/gluten': wheat,
+    Wheat: wheat,
+    Shellfish: /shrimp|prawn|crab|lobster|shellfish|clam|scallop|mussel|oyster/.test(ingredients),
+    Soy: /soy|tofu|edamame|tempeh/.test(ingredients),
     'Dairy-free': dairy,
     Milk: dairy,
     Fish: /salmon|tuna/.test(ingredients),
-    'Tree nut': /almond|walnut/.test(ingredients),
+    'Tree nut': /almond|walnut|pecan|pistachio|cashew|hazelnut|macadamia|brazil nut|tree nut/.test(
+      ingredients,
+    ),
   }
   return profile.restrictions.some((t) =>
     Object.hasOwn(match, t) ? match[t] : ingredients.includes(t.toLowerCase()),
@@ -75,13 +79,18 @@ function generate(c, first = false) {
           picks[i] ??
           [
             ...preferred,
-            plan[d][i],
+            plan[d][slots.indexOf(row.type)],
             ...options.filter((r) => r.roles.includes(row.type) || !r.roles.length).map((r) => r.id),
             ...options.map((r) => r.id),
           ].find((x) => !used.has(x) && options.some((r) => r.id === x))
         if (id == null) {
           problem = req.length && !options.length ? 'tag' : 'variety'
-          conflict = { k, req }
+          conflict = {
+            k,
+            req,
+            rowTag:
+              !c.req[k] || req.find((t) => row.tags.includes(t) && !a.some((r) => r.tags.includes(t))),
+          }
         } else if (picks[i] != null && !options.some((r) => r.id === id)) {
           problem = at(c, k) ? 'batch' : 'pin'
           conflict = { k, id }
@@ -93,18 +102,40 @@ function generate(c, first = false) {
     if (!a.length) problem = eligible().length ? 'exclusions' : 'empty'
     else if (profile.limitOn && +profile.limit < targets[0]) problem = 'limit'
     else if (targets[1] > 160) problem = 'target'
+    if (!problem && c.mode === 'AI-assisted') {
+      // Demonstrate an assisted result with a local variation of the sample dinner.
+      const name = 'Sesame fried rice'
+      const dinner = meals.flat().includes(8) && recipes[8]
+      if (dinner && !available().some((r) => r.name === name)) {
+        const variation = clone(dinner)
+        variation.id = recipes.length
+        variation.name = name
+        variation.steps.push('Finish with a drizzle of the reserved sesame oil.')
+        const slot = meals.findIndex(
+          (ids, d) => ids.includes(8) && !held(c).includes(d * 10 + ids.indexOf(8)),
+        )
+        if (slot >= 0 && !sampleExcluded(variation)) {
+          recipes.push(variation)
+          pool.push(variation.id)
+          meals[slot][meals[slot].indexOf(8)] = variation.id
+          added = name
+        }
+      }
+      if (!added) added = 'None'
+    }
     root(home)
   }, 850)
 }
 function failure() {
   const fix = () => editProfile(0),
-    poolFix = () => push(poolPage),
-    batchFix = () => setup(true)
+    poolFix = () => push(poolPage)
   const location = conflict ? slotName(conflict.k, config) : ''
   const dish = esc(recipes[conflict?.id]?.name)
   const issues = {
     target: [
-      'No combination of your recipes reaches your calorie and macro targets on Fri 18 Dec.',
+      'No combination of your recipes reaches your calorie and macro targets on ' +
+        date(Math.min(meals.length - 1, 2)) +
+        '.',
       'Lower your daily protein target',
       fix,
       'Add recipes near 720 kcal and 42 g protein',
@@ -132,7 +163,9 @@ function failure() {
       poolFix,
     ],
     exclusions: [
-      'Every recipe for Fri breakfast contains something you don’t eat.',
+      conflict
+        ? 'Every recipe for ' + slotName(conflict.k, config) + ' contains something you don’t eat.'
+        : 'Every recipe for Fri breakfast contains something you don’t eat.',
       'Add a recipe without it',
       () => push(library),
       'Review what you don’t eat',
@@ -147,10 +180,19 @@ function failure() {
     ],
     tag: [
       conflict
-        ? 'No recipe in your pool matches ' + esc((conflict.req || []).join(', ')) + ' for ' + location + '.'
+        ? 'No recipe in your pool matches ' +
+          esc((conflict.req || []).join(', ')) +
+          ' for ' +
+          location +
+          '.'
         : 'Mon breakfast needs a quick recipe, and none of yours has that tag.',
-      'Remove the tag from this meal',
-      () => setup(true, conflict?.k ?? 50),
+      conflict?.rowTag ? 'Edit required tags for this meal' : 'Remove the tag from this meal',
+      () => {
+        const k = conflict?.k ?? 50
+        setup(!conflict?.rowTag, k)
+        if (conflict?.rowTag) rowEditor(cur.c.schedule, cur, true, false, k % 10)
+        else slotMenu(cur)
+      },
       'Tag a recipe',
       () => push(library),
     ],
@@ -159,7 +201,10 @@ function failure() {
         ? 'Your pin (' + dish + ') no longer fits ' + location + '.'
         : 'Your pinned Pancakes on Sun 20 Dec don’t fit that day’s targets.',
       'Change this pin',
-      () => setup(true, conflict?.k ?? 40),
+      () => {
+        setup(true, conflict?.k ?? 40)
+        slotMenu(cur)
+      },
     ],
     batch: [
       conflict
@@ -201,7 +246,7 @@ function home(s) {
     paint(false)
   }
   const bad =
-    conflict && ['tag', 'pin', 'batch', 'variety'].includes(problem)
+    conflict && ['tag', 'pin', 'batch', 'variety', 'exclusions'].includes(problem)
       ? weekday(conflict.k)
       : problem === 'batch'
         ? 3
@@ -259,11 +304,19 @@ function home(s) {
         b = at(c, k),
         r = recipes[id],
         pin = c.pins[k] != null
+      const needsAttention =
+        problem &&
+        bad === d &&
+        (conflict
+          ? conflict.k === k
+          : problem === 'batch'
+            ? k === 31
+            : ['pin', 'tag', 'exclusions'].includes(problem) && !i)
       const content = !r
         ? box(row.type + ' · ' + row.time + error('No matching recipe'))
         : btn(
             picture(r) +
-              `<div><div class="meta">${row.type} · ${row.time}${pin ? icon('pin') : ''}</div><h3>${esc(r.name)}</h3>${macros(r.v)}${b ? `<div class="chip"><b>${b.slots.indexOf(k) + 1}/${b.n}</b> ${icon('pot')} ${b.cook === d ? 'Cook today' : 'Reheat'}</div>` : ''}${cooked.includes(k) ? '<div>✓ Cooked</div>' : ''}${problem && bad === d && (problem === 'batch' ? b : !i) ? error('Needs attention') : ''}</div>`,
+              `<div><div class="meta">${row.type} · ${row.time}${pin ? icon('pin') : ''}</div><h3>${esc(r.name)}</h3>${macros(r.v)}${b ? `<div class="chip"><b>${b.slots.indexOf(k) + 1}/${b.n}</b> ${icon('pot')} ${b.cook === d ? 'Cook today' : 'Reheat'}</div>` : ''}${cooked.includes(k) ? '<div>✓ Cooked</div>' : ''}${needsAttention ? error('Needs attention') : ''}</div>`,
             () => push(detail, { r, k }),
             'meal ' + (b?.color || '') + (pin ? ' pinned' : ''),
           )
@@ -510,7 +563,11 @@ function slotMenu(s) {
         const nearby = c.batches.find(
           (a) => a.id === r.id && a.slots.some((x) => Math.abs(weekday(x) - weekday(k)) === 1),
         )
-        const why = blocked(r) || unfit(c, r, k) || (nearby ? 'Adjacent to this batch' : '')
+        const why =
+          blocked(r) ||
+          (sampleExcluded(r) ? 'Excluded in Profile' : '') ||
+          unfit(c, r, k) ||
+          (nearby ? 'Adjacent to this batch' : '')
         return (
           btn(
             '<span>' + esc(r.name) + '<small>' + esc(why) + '</small></span>',
@@ -555,7 +612,14 @@ function slotMenu(s) {
         : '') +
       list(
         c.batches.filter((a) => a.slots.length < a.n),
-        (a) => btn('Place ' + esc(recipes[a.id].name), () => place(s, a, k, () => paint())),
+        (a) => {
+          const why = placementReason(c, a, k)
+          return btn(
+            'Place ' + esc(recipes[a.id].name) + (why ? '<small>' + esc(why) + '</small>' : ''),
+            why ? null : () => place(s, a, k, () => paint()),
+            'line',
+          )
+        },
       ),
   )
 }
@@ -581,13 +645,15 @@ function newBatch(c, r, cook = 0) {
   }
 }
 function placementReason(c, b, k) {
-  return weekday(k) < b.cook
-    ? 'Before cook date'
-    : at(c, k)
-      ? 'Held by a batch'
-      : b.slots.length >= b.n
-        ? 'All servings assigned'
-        : unfit(c, recipes[b.id], k)
+  return sampleExcluded(recipes[b.id])
+    ? 'Excluded in Profile'
+    : weekday(k) < b.cook
+      ? 'Before cook date'
+      : at(c, k)
+        ? 'Held by a batch'
+        : b.slots.length >= b.n
+          ? 'All servings assigned'
+          : unfit(c, recipes[b.id], k)
 }
 function place(s, b, k, done) {
   const c = s.c,
@@ -597,6 +663,7 @@ function place(s, b, k, done) {
   const apply = () => {
     delete c.pins[k]
     b.slots.push(k)
+    b.slots.sort((a, b) => a - b)
     done()
     if (held(c).filter((x) => weekday(x) === weekday(k)).length === c.schedule.rows.length)
       pop(

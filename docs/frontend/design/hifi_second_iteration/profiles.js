@@ -21,6 +21,7 @@ function persist(s) {
     localStorage.macrovaStudy = JSON.stringify({
       p: s.p,
       step: s.step || s.resume,
+      edit: s.edit,
       answered: s.answered,
       skip: s.skip,
       done: s.done,
@@ -30,7 +31,7 @@ function persist(s) {
 function welcome(s) {
   return screen(
     '',
-    `<div class="welcome">${brand}<div class="still">${art(0)}${art(4)}${art(8)}</div><h1>A week of meals,<br>made for you.</h1><small>Placeholder tagline and illustration</small></div>`,
+    `<div class="welcome">${brand}<h1>A simpler way<br>to eat well.</h1></div>`,
     foot(
       primary('Get Started', () => {
         s.step = s.resume || 1
@@ -57,8 +58,8 @@ function onboard(s) {
     p = s.p
   function move(next, skip = false) {
     if (id != null) {
-      s.skip[step] = skip && !s.answered[step]
-      if (id === 0 && !s.skip[step] && nutritionErrors(p).some(Boolean)) {
+      if (next > step) s.skip[step] = skip && !s.answered[step]
+      if (next > step && id === 0 && !s.skip[step] && nutritionErrors(p).some(Boolean)) {
         s.validate = true
         paint()
         return
@@ -69,6 +70,7 @@ function onboard(s) {
       commitProfile(p, s)
       clearSample()
     }
+    if (step === 6 && next === 5) s.done = false
     if (!next) s.resume = step
     s.step = s.edit && next > step ? 5 : next
     s.edit = false
@@ -86,10 +88,9 @@ function onboard(s) {
     if (b) b.textContent = 'Keep & skip'
   }
   s.after = () => {
-    if (step < 6)
-      swipe($('section'), (direction) => {
-        if (!dialog.open) move(step + direction)
-      })
+    swipe($('section'), (direction) => {
+      if (!dialog.open && step + direction <= 6) move(step + direction)
+    })
   }
   const head = `<header>${linkIcon('back', 'Back', () => move(step - 1))}<div class="progress">${list(range(6), (i) => `<i class="${i < step ? 'past' : ''}"></i>`)}</div>${step < 5 ? btn(s.answered[step] ? 'Keep & skip' : 'Skip', () => move(step + 1, true), 'link compact', 'id="skip"') : '<span class="icon"></span>'}</header>`
   if (step === 6)
@@ -110,11 +111,13 @@ function onboard(s) {
     head,
     `<div class="slide" data-step="${step}"><h1 class="title">${steps[step]}</h1>${
       step === 5
-        ? hint('Here’s what will be saved to your profile.') +
+        ? hint('Tap any section to edit it.') +
           list(parts, (i, j) =>
             line(steps[j + 1], s.skip[j + 1] ? 'Skipped' : summary(p, i, true), () => {
               s.edit = true
               s.step = j + 1
+              persist(s)
+              s.scroll = 0
               s.open = null
               paint(false)
             }),
@@ -203,16 +206,21 @@ function profileEdit(s) {
     back()
     s.returnTo?.()
   }
-  return screen(bar(titles[s.id]), profileForm(s, s.id), foot(primary('Save', save)))
+  return screen(
+    bar(titles[s.id], '', () => {
+      back()
+      s.returnTo?.()
+    }),
+    profileForm(s, s.id),
+    foot(primary('Save', save)),
+  )
 }
 function profileForm(s, i) {
   const p = s.p,
     change = (key, v) => {
       p[key] = v
       if (key === 'weight' && p.nutrition[0] && !p.custom) {
-        const n = p.nutrition
-        n[1] = v ? Math.round(0.7 * v) : ''
-        n[2] = v ? Math.max(0, Math.round((n[0] - 4 * n[1] - 9 * n[3]) / 4)) : ''
+        recommend(p)
       }
       s.changed()
     }
@@ -225,20 +233,28 @@ function profileForm(s, i) {
     }
     const extra = p.restrictions.filter((t) => !flags.includes(t) && !allergens.includes(t))
     const submit = () => {
-      const t = $('#avoid').value.trim()
+      const food = $('#avoid').value.trim()
+      const t =
+        allergens.find((a) => [a.toLowerCase(), a.toLowerCase() + 's'].includes(food.toLowerCase())) ||
+        food
       if (t && !p.restrictions.includes(t)) choose(t)
     }
     return (
       hint('Allergies, dietary preferences and foods you dislike apply to every plan.') +
       list(
-        [flags, allergens],
+        [allergens, flags],
         (a, j) =>
-          subtitle(j ? 'Allergies' : 'Dietary preferences') +
+          subtitle(j ? 'Dietary preferences' : 'Common allergens') +
           '<div class="wrap">' +
-          list(a, (t) => chip(t, p.restrictions.includes(t), () => choose(t))) +
-          '</div>',
+          list(a, (t) =>
+            chip((p.restrictions.includes(t) ? tick : '') + t, p.restrictions.includes(t), () =>
+              choose(t),
+            ),
+          ) +
+          '</div>' +
+          (j ? '' : hint('Check ingredient labels. This demo can miss allergens and cross-contact.')),
       ) +
-      subtitle('Anything else?') +
+      subtitle('Other foods to avoid') +
       `<div class="row"><input id="avoid" placeholder="Add a food" data-keydown="${action((v, el, e) => {
         if (e.key === 'Enter') submit()
       })}">${linkIcon('plus', 'Add food', submit)}</div>` +
@@ -259,17 +275,15 @@ function profileForm(s, i) {
   if (i === 2) {
     return (
       field('Name', p.name, (v) => change('name', v)) +
-      hint('How should Macrova greet you?') +
       line('Height', p.height || 'Choose height', () => heightPicker(s)) +
-      hint('Keep your measurements together in your profile.') +
       field('Body weight (lb)', p.weight, (v) => change('weight', v), 'number', 'min="1"') +
-      hint('Your weight helps us suggest a protein target.') +
+      hint('Weight sets your suggested protein target.') +
       select('Demographic group', groups, p.group, (v) => {
         change('group', v)
         if (v !== 'Not set' && !p.goals.some(Number)) fillGoals(s)
         else paint()
       }) +
-      hint('This sets micronutrient goals and the daily upper limits respected in every plan.') +
+      hint('Your group sets daily micronutrient goals and upper limits.') +
       (s.step
         ? ''
         : subtitle('Daily micronutrients') +
@@ -283,11 +297,7 @@ function profileForm(s, i) {
               : goalFields(p.goals)))
     )
   }
-  if (i === 3)
-    return (
-      hint('Every plan starts with this schedule. You can adjust it for one plan in Plan setup.') +
-      scheduleUI(p.schedule, s)
-    )
+  if (i === 3) return hint('You can change this schedule for each plan.') + scheduleUI(p.schedule, s)
   return (
     hint('Use sample keys here. Checks are simulated. Macrova works without AI.') +
     list(
@@ -329,17 +339,7 @@ function profileForm(s, i) {
   )
 }
 const flags = ['Vegetarian', 'Vegan', 'Gluten-free', 'Dairy-free'],
-  allergens = [
-    'Peanut',
-    'Tree nut',
-    'Milk',
-    'Egg',
-    'Wheat/gluten',
-    'Soy',
-    'Fish',
-    'Shellfish',
-    'Sesame',
-  ],
+  allergens = ['Peanut', 'Tree nut', 'Milk', 'Egg', 'Wheat', 'Soy', 'Fish', 'Shellfish', 'Sesame'],
   known = [
     'spinach',
     'turkey',
@@ -371,7 +371,10 @@ function fillGoals(s) {
   paint()
   setTimeout(() => {
     s.loading = false
-    if (!s.p.goals.some(Number)) s.p.goals = goals.map((x) => x || '')
+    if (s.p.group !== 'Not set' && !s.p.goals.some(Number)) {
+      s.p.goals = goals.map((x) => x || '')
+      if (s.step) persist(s)
+    }
     if (s === cur) paint()
   }, 650)
 }
@@ -405,70 +408,88 @@ function nutritionErrors(p) {
     p.limitOn && !/^[1-9]\d*$/.test(p.limit) ? 'Enter a positive whole number for your limit.' : '',
   ]
 }
+function recommend(p) {
+  const n = p.nutrition
+  if (!p.custom) {
+    n[1] = +n[0] && +p.weight > 0 ? Math.round((7 * p.weight) / 10) : ''
+    n[3] = +n[0] ? Math.round(n[0] / 36) : ''
+  }
+  n[2] = +n[0] && n[1] !== '' ? Math.max(0, Math.round((n[0] - 4 * n[1] - 9 * n[3]) / 4)) : ''
+}
 function nutritionForm(s) {
   const p = s.p,
     v = p.nutrition
+  const share = (i) => (+v[0] && v[i] !== '' ? Math.round((v[i] * (i === 3 ? 9 : 4) * 100) / v[0]) : '')
+  const caption = () =>
+    p.custom
+      ? 'Edit grams or percentages to change the total.'
+      : (+p.weight > 0 && +v[0]
+          ? p.weight + ' lb × 0.7 g/lb ≈ ' + v[1] + ' g protein. '
+          : 'We recommend 0.7 g of protein per lb. ') +
+        'Fat gets 25% of calories and carbs get the rest.'
+  const targetError = () =>
+    error(nutritionErrors(p)[0] || (s.validate && !+v[0] && 'Enter your daily calorie target.'))
   function refresh(i, x, percent = false) {
     if (i === 0) {
       v[0] = x
-      if (!p.custom) {
-        v[1] = x && p.weight ? Math.round(0.7 * p.weight) : ''
-        v[3] = x ? Math.round(x / 36) : ''
-      }
-      v[2] = x && v[1] !== '' ? Math.max(0, Math.round((x - 4 * v[1] - 9 * v[3]) / 4)) : ''
+      recommend(p)
     } else {
       p.custom = true
       v[i] = percent ? Math.round((v[0] * x) / 100 / (i === 3 ? 9 : 4)) : x
       v[0] = 4 * v[1] + 4 * v[2] + 9 * v[3]
     }
     s.changed()
-    const a = document.activeElement,
-      idx = [...$('#nutrition').querySelectorAll('input')].indexOf(a)
-    if (idx < 0) return paint()
-    const html = nutritionForm(s)
-    $('#nutrition').outerHTML = html
-    const next = $('#nutrition').querySelectorAll('input')[idx]
-    next.focus({ preventScroll: true })
-    next.value = x
+    // Preserve the active input and its caret throughout partial edits.
+    for (const el of document.querySelectorAll('#nutrition [data-macro]')) {
+      if (el !== document.activeElement) {
+        const index = +el.dataset.macro
+        el.value = el.hasAttribute('data-percent') ? share(index) : v[index]
+      }
+    }
+    $('#targetError').innerHTML = targetError()
+    $('#weightPrompt').hidden = !+v[0] || (+p.weight > 0 && !s.inlineWeight)
+    $('#splitTitle').textContent = p.custom ? 'Your split' : 'Recommended split'
+    $('#splitCaption').textContent = caption()
+    $('#restoreSplit').hidden = !p.custom
   }
-  const [e, l] = nutritionErrors(p)
-  return `<div id="nutrition">${field('Daily calorie target (kcal)', v[0], (x) => refresh(0, x), 'number', 'min="1"')}${error(e || (s.validate && !+v[0] && 'Enter your daily calorie target.'))}
- ${
-   v[0] && !p.weight
-     ? hint('Add your weight for a protein recommendation, or enter your macros yourself.') +
-       field(
-         'Body weight (lb)',
-         p.weight,
-         (x) => {
-           p.weight = x
-           s.changed()
-         },
-         'number',
-       ) +
-       btn('Suggest split', () => {
-         p.custom = false
-         refresh(0, v[0])
-       })
-     : ''
- }
- ${subtitle(p.custom ? 'Your split' : 'Recommended split')}${hint('We recommend 0.7 g of protein per lb, 25% of calories from fat and the rest from carbs. Edit grams or percentages to change the total.')}
- ${list(['Protein', 'Carbs', 'Fat'], (t, j) => {
-   let i = j + 1
-   return `<div class="pair">${field(t + ' (g)', v[i], (x) => refresh(i, x), 'number')}${field('% of calories', +v[0] && v[i] !== '' ? Math.round((v[i] * (i === 3 ? 9 : 4) * 100) / v[0]) : '', (x) => refresh(i, x, true), 'number')}</div>`
- })}
- ${
-   p.custom
-     ? btn('Use recommended split', () => {
-         p.custom = false
-         refresh(0, v[0])
-       })
-     : ''
- }
- ${subtitle('Calorie limit')}${btn((p.limitOn ? '✓ ' : '○ ') + 'Never go above', () => {
-   p.limitOn = !p.limitOn
-   s.changed()
-   paint()
- })}
+  function reset() {
+    p.custom = false
+    refresh(0, v[0])
+  }
+  return `<div id="nutrition">${field('Daily calorie target (kcal)', v[0], (x) => refresh(0, x), 'number', 'min="1" data-macro="0"')}
+  <div id="targetError">${targetError()}</div>
+  <div id="weightPrompt" ${!+v[0] || (+p.weight > 0 && !s.inlineWeight) ? 'hidden' : ''}>
+  ${hint('Add your weight for a protein recommendation, or enter your macros yourself.')}
+  ${field(
+    'Body weight (lb)',
+    p.weight,
+    (x) => {
+      s.inlineWeight = true
+      p.weight = x
+      if (x && s.step) {
+        s.answered[1] = true
+        s.skip[1] = false
+      }
+      if (p.custom) s.changed()
+      else refresh(0, v[0])
+    },
+    'number',
+    'min="1"',
+  )}
+  ${btn('Suggest split', reset)}</div>
+  <h2 class="title" id="splitTitle">${p.custom ? 'Your split' : 'Recommended split'}</h2>
+  <p class="hint" id="splitCaption">${caption()}</p>
+  ${list(['Protein', 'Carbs', 'Fat'], (t, j) => {
+    const i = j + 1,
+      attr = 'data-macro="' + i + '"'
+    return `<div class="pair">${field(t + ' (g)', v[i], (x) => refresh(i, x), 'number', attr)}${field('% of calories', share(i), (x) => refresh(i, x, true), 'number', attr + ' data-percent')}</div>`
+  })}
+  <div id="restoreSplit" ${p.custom ? '' : 'hidden'}>${btn('Use recommended split', reset)}</div>
+${subtitle('Calorie limit')}${btn((p.limitOn ? '✓ ' : '○ ') + 'Never go above', () => {
+    p.limitOn = !p.limitOn
+    s.changed()
+    paint()
+  })}
  ${hint('For a calorie deficit, set a limit below your daily requirement. Every day stays at or below this number.')}
  ${
    p.limitOn
@@ -483,7 +504,7 @@ function nutritionForm(s) {
          'number',
        ) +
        '<div id="limitError">' +
-       error(l) +
+       error(nutritionErrors(p)[1]) +
        '</div>'
      : ''
  }</div>`

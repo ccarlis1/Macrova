@@ -89,8 +89,19 @@ for (const [i, name] of [
         profile.limitOn = true
         profile.limit = 1900
       }
-      if (name === 'target') profile.nutrition[1] = targets[1] = 190
-      if (name === 'macros') profile.nutrition = [1800, 250, 0, 100]
+      if (name === 'target') {
+        profile.nutrition = [2160, 190, 215, 60]
+        targets = profile.nutrition.slice()
+      }
+      if (name === 'tag') {
+        pool = pool.filter((id) => !recipes[id].tags.includes('quick'))
+        meals[5][0] = null
+      }
+      if (name === 'exclusions') {
+        profile.restrictions = ['Milk', 'Egg']
+        meals[2][0] = null
+      }
+      if (name === 'macros') targets = profile.nutrition = [1800, 250, 0, 100]
       if (name === 'empty') clearSample()
       if (name === 'target' || name === 'empty') meals = plan.map(() => [null, null, null])
       problem = name
@@ -286,6 +297,76 @@ scene('First run · Height wheel', () => {
   heightPicker(cur)
 })
 scene('First run · Recommended split', () => firstRun(3, clone(profile)))
+scene('First run · Partly answered', () => {
+  firstRun(5, { ...blank(), height: '5′ 8″' })
+  cur.skip = { 2: true, 3: true, 4: true }
+  cur.answered = { 1: true }
+  paint()
+})
+scene('Profile · Custom split', () => {
+  profile.custom = true
+  profile.nutrition = targets = [2160, 136, 269, 60]
+  root(profilePage)
+  editProfile(0)
+})
+scene('Profile · Limit on', () => {
+  profile.limitOn = true
+  profile.limit = 1900
+  root(profilePage)
+  editProfile(0)
+})
+scene('Profile · Unrecognised food', () => {
+  profile.restrictions = ['Milk', 'Peanut', 'cilantrro']
+  root(profilePage)
+  editProfile(1)
+})
+scene('Profile · Edited goals', () => {
+  profile.goals[2] = 600
+  root(profilePage)
+  editProfile(2)
+  $('details').open = true
+  $('details').scrollIntoView()
+})
+scene('Setup · Tagged meal', () => {
+  root(home)
+  setup()
+  cur.c.schedule.rows[0].tags = ['quick', 'pre-workout']
+  rowEditor(cur.c.schedule, cur, true, false, 0)
+})
+scene('Setup · Recurring workout', () => {
+  root(home)
+  setup()
+  cur.c.schedule.work[0].split = 'Recurring'
+  rowEditor(cur.c.schedule, cur, true, true, 0)
+})
+scene('Setup · Place leftovers', () => {
+  root(home)
+  setup(true)
+  batchPage(cur, cur.c.batches[0])
+})
+scene('Recipe pool · Filtered', () => {
+  root(home)
+  setup()
+  push(poolPage, { f: { roles: [], tags: ['Mexican', 'Italian'] } })
+})
+scene('Recipe · Needs sync', () => {
+  root(library)
+  push(detail, { r: recipes[11] })
+})
+scene('Recipe · Whole recipe', () => {
+  root(library)
+  push(detail, { r: recipes[4], whole: true })
+})
+scene('Builder · Expanded nutrition', () => {
+  root(library)
+  editRecipe(recipes[4])
+  cur.expanded = true
+  paint()
+})
+scene('Ingredients · AI results', () => {
+  keys.ai = true
+  root(library, { tab: 1, query: 'Quinoa, orchard mix, spinach', result: true })
+})
 const entries = Object.keys(scenes)
 let index = +location.hash.slice(1) || 0
 if (!entries[index]) index = 0

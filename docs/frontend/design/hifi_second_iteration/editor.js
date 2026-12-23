@@ -27,13 +27,18 @@ function ingredientsPage(s) {
             paint()
           }) +
           (s.result
-            ? list((s.query || '').split(','), (t) =>
-                hint(
-                  esc(t) +
-                    ' → ' +
-                    (usda.find((i) => i.name.toLowerCase().includes(t.trim().toLowerCase()))?.name ||
-                      'No match found'),
-                ),
+            ? list(
+                (s.query || '')
+                  .split(',')
+                  .map((t) => t.trim())
+                  .filter(Boolean),
+                (t) =>
+                  hint(
+                    esc(t) +
+                      ' → ' +
+                      (usda.find((i) => i.name.toLowerCase().includes(t.trim().toLowerCase()))?.name ||
+                        'No matching entry. Try a simpler ingredient name.'),
+                  ),
               )
             : '')
         : ai('AI match', true)) + hint('Find ingredient entries by name.'),
@@ -46,12 +51,15 @@ function ingredientsPage(s) {
 }
 const per100 = (i) =>
   i.macros.map((x, j) => +Number(x).toFixed(1) + 'g ' + ['P', 'C', 'F'][j]).join(' · ') + ' per 100 g'
-function customForm(orig, done, q = '') {
+function customForm(orig, done, q = '', resume) {
   const i = clone(orig || ingredient(q, 100, ['', '', '']))
   i.goals ??= []
   push((s) =>
     screen(
-      bar('Custom ingredient'),
+      bar('Custom ingredient', '', () => {
+        back()
+        resume?.()
+      }),
       field('Name', i.name, (x) => (i.name = x)) +
         error(s.check && !i.name.trim() && 'Enter a name.') +
         subtitle('Per 100 g') +
@@ -63,10 +71,11 @@ function customForm(orig, done, q = '') {
         ) +
         subtitle('Unit conversions') +
         field('1 cup (g)', i.cup, (x) => (i.cup = x), 'number') +
+        error(s.check && i.cup && +i.cup <= 0 && 'Enter a positive weight or leave this blank.') +
         expand('Micronutrients', goalFields(i.goals)),
       foot(
         primary('Save ingredient', () => {
-          if (!i.name.trim() || i.macros.some((v) => v === '' || +v < 0)) {
+          if (!i.name.trim() || (i.cup && +i.cup <= 0) || i.macros.some((v) => v === '' || +v < 0)) {
             s.check = true
             paint()
             $('section').scrollTop = 0
@@ -88,10 +97,18 @@ function searchFood(done, tab = 0) {
     let found = (
       state === 'done' ? usda : tab === 1 ? recent : tab === 2 ? custom : [...recent, ...custom]
     ).filter((i) => i.name.toLowerCase().includes(q.toLowerCase()))
-    const create = () => customForm(null, done, q)
+    const create = () => customForm(null, done, q, show)
     if (state === 'wait') return hint('Searching USDA…')
     if (state === 'key')
-      return hint('Add a USDA key to search more ingredients.') + btn('Settings', () => editProfile(4))
+      return (
+        hint('Add a USDA key to search more ingredients.') +
+        btn('Settings', () =>
+          editProfile(4, () => {
+            state = ''
+            show()
+          }),
+        )
+      )
     return (
       (tab === 2 ? btn(plus + ' Create custom ingredient', create) : '') +
       list(found, (i) =>
@@ -134,11 +151,13 @@ function searchFood(done, tab = 0) {
         q = state = ''
         show()
       }) +
-        `<div class="row"><input placeholder="Search ingredients" data-input="${action((v) => {
-          q = v
-          state = ''
-          update()
-        })}" data-keydown="${action((v, el, e) => {
+        `<div class="row"><input placeholder="Search ingredients" value="${esc(q)}" data-input="${action(
+          (v) => {
+            q = v
+            state = ''
+            update()
+          },
+        )}" data-keydown="${action((v, el, e) => {
           if (e.key === 'Enter') submit()
         })}">${tab ? '' : btn(icon('enter'), submit, 'primary icon', 'aria-label="Search USDA"')}</div><div id="results">${results()}</div>`,
     )
@@ -411,7 +430,7 @@ function builder(s) {
             upload,
             'photo full',
           )) +
-      `<div class="row title"><h2>Ingredients</h2><small>${r.list.length} items</small></div>` +
+      `<div class="row title"><h2>Ingredients</h2><small>${r.list.length} ${r.list.length === 1 ? 'item' : 'items'}</small></div>` +
       error(s.validate && !r.list.length && 'Add at least one ingredient.') +
       list(r.list, row) +
       btn(plus + ' Add ingredient', () => searchFood(add), 'link', 'id="addFood"') +

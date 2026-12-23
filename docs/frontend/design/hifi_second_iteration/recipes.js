@@ -261,8 +261,8 @@ function detail(s) {
     (r.photo ? `<img class="hero" alt="" src="${esc(r.photo)}">` : '') +
     `<div class="row title"><h1>${esc(r.name)}</h1>${r.photo ? '' : picture(r)}</div>` +
     hint(
-      r.mins +
-        ' min · Makes ' +
+      (r.mins ? r.mins + ' min · ' : '') +
+        'Makes ' +
         r.n +
         ' serving' +
         (r.n === 1 ? '' : 's') +
@@ -294,7 +294,7 @@ function detail(s) {
         ) +
         subtitle('Instructions') +
         '<ol>' +
-        list(r.steps, (t) => '<li>' + esc(t) + '</li>') +
+        (list(r.steps, (t) => '<li>' + esc(t) + '</li>') || '<li>No instructions added.</li>') +
         '</ol>') +
     subtitle('Nutrition') +
     tabs(['Per serving', 'Whole recipe'], +whole, (i) => {
@@ -344,10 +344,15 @@ function tagsPage() {
         ) + wrap(list(c.tags, tag)),
       ),
     ) +
-    (suggestion
+    (suggestion &&
+    imported(starter[8]) &&
+    classes.some((c) => c.tags.includes('quick')) &&
+    !recipes[8].tags.includes('quick')
       ? subtitle('AI suggestions') +
         box(
-          'quick · Fried rice' +
+          tag('quick') +
+            ' · ' +
+            esc(recipes[8].name) +
             hint('Waiting for approval') +
             wrap(
               list(['Approve', 'Reject'], (t, i) =>

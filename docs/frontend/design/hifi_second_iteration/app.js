@@ -63,6 +63,7 @@ function nav(i) {
       () => {
         if (!j) day = 0
         root([home, library, profilePage][j])
+        if (!j && !meals.length && available().length) setup()
       },
       j === i ? 'active' : '',
     ),

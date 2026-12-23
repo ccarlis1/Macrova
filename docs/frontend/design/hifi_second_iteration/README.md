@@ -44,5 +44,13 @@ Required tags use near-black #201727. Preferred tags use slate #59616A. The two 
 - The prototype demonstrates the target experience described in the brief, including per-serving planning, dated plans, recipe photos, body measurements and editable tag classes. It does not change or verify production backend behaviour.
 - The plan generator arranges local examples. It does not run Macrova’s planner, verify dietary safety, enforce nutritional limits or calculate feasibility. Failure examples, AI results, USDA searches, key checks and sync are simulated. Use fictitious keys only. A sample key such as demo succeeds and bad is rejected.
 - Edits live in the current example. First-run progress uses local browser storage when permitted. Resetting Welcome clears that progress. Selected photos stay local to the page. No data is transmitted. Groceries stays a placeholder and the AI chat is intentionally unavailable.
-- The welcome tagline and illustration are placeholders. The clickable prototype uses a local photo example for Pancakes. The prior typography comparison is retained as a design reference.
+- The tagline is “A simpler way to eat well.” The clickable prototype uses a local photo example for Pancakes. The prior typography comparison is retained as a design reference.
 
+
+## Browser review
+
+The 87 picker entries are starting points. Many states share one entry. For example, use **Setup · Place leftovers** to fill the final serving, **Setup · Tagged meal** to change required and preferred tags, and **Profile · Limit on** to test blank, fractional or zero limits. The picker sits outside the phone interface. All controls inside the phone work with local examples.
+
+Chrome checks covered all 11 journeys at 360 × 800 px and checked the initial layout of every picker entry at both 360 and 430 px. Additional checks compared each day and the week against the supplied totals, tested resume, batch counts, failure links and the return from Settings to ingredient search. These checks do not constitute a full accessibility audit or testing on physical phones.
+
+For an assisted run, choose **Setup · AI ready**, open Advanced, select AI-assisted and generate. The example uses Sesame fried rice, a variation of the sample dinner with the same ingredients and totals. It leaves pinned and batch servings intact. If there is no eligible dinner to vary, the note reports no additions.

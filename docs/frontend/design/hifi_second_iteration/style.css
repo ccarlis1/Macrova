@@ -15,6 +15,7 @@
   --sub: #695e65;
   --paper: #fffaf3;
   --line: #dfd6cf;
+  --control: #94848a;
   --peach: #ffcea2;
   --mint: #abe1d2;
 }
@@ -169,7 +170,7 @@ nav button.active:before {
 }
 .secondary {
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   color: var(--red);
 }
 .full {
@@ -184,13 +185,13 @@ nav button.active:before {
 .tabs button {
   flex: 1;
   color: var(--sub);
-  min-height: 39px;
+  min-height: 44px;
 }
 .tabs .on {
   background: #fffdf9;
   color: var(--ink);
   border-radius: 12px;
-  box-shadow: 0 1px 4px #40222020;
+  box-shadow: 0 1px 4px #40222020, inset 0 0 0 1px var(--control);
 }
 .date {
   margin: 10px 0 4px;
@@ -410,7 +411,7 @@ details[open] > summary:after {
 }
 .grid .cell {
   background: #fffdfa;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   height: 47px;
   position: relative;
 }
@@ -459,7 +460,7 @@ select,
 textarea {
   width: 100%;
   min-width: 0;
-  border: 1px solid #bfb3ac;
+  border: 1px solid var(--control);
   border-radius: 11px;
   background: #fffdfa;
   padding: 9px;
@@ -484,7 +485,7 @@ label input {
 }
 .photo {
   margin-top: 12px;
-  border: 1px dashed #af938f;
+  border: 1px dashed var(--control);
   border-radius: 15px;
   min-height: 84px;
   color: var(--red);
@@ -524,7 +525,7 @@ label input {
   margin: 8px 0;
 }
 .wrap button {
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   border-radius: 12px;
   font-size: 13px;
   padding: 0 9px;

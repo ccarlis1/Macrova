@@ -43,7 +43,7 @@ List<String> formatPlanApiWarnings(dynamic w) {
   final soft = m['micronutrient_soft_deficit'];
   if (soft is List && soft.isNotEmpty) {
     out.add(
-      'Micronutrients between τ-floor and full weekly RDI (for transparency):',
+      'Below your full micronutrient goals over this plan:',
     );
     for (final raw in soft) {
       if (raw is Map) {
@@ -54,7 +54,7 @@ List<String> formatPlanApiWarnings(dynamic w) {
         final um = unit.isNotEmpty ? ' $unit' : '';
         out.add(
           '  • $label: ${fmtNum(item['achieved'])}$um / ${fmtNum(item['full_req'])}$um '
-          '(${fmtPct(item['fraction_of_full'])} of full weekly target)',
+          '(${fmtPct(item['fraction_of_full'])} of the goal)',
         );
       }
     }
@@ -197,6 +197,9 @@ class PlanRequest {
   final String ingredientSource;
   final Map<String, double>? micronutrientGoals;
   final double micronutrientWeeklyMinFraction;
+  /// Goals the plan has to reach; each needs an entry in [micronutrientGoals].
+  /// Every other goal is soft. Omitted from JSON when empty.
+  final List<String> micronutrientMustMeet;
   /// HC-5 hard daily calorie ceiling. Omitted from JSON when null.
   final int? maxDailyCalories;
   final String? planningMode;
@@ -226,6 +229,7 @@ class PlanRequest {
     this.ingredientSource = 'local',
     this.micronutrientGoals,
     this.micronutrientWeeklyMinFraction = 1.0,
+    this.micronutrientMustMeet = const [],
     this.maxDailyCalories,
     this.planningMode,
     this.recipeIds,
@@ -266,6 +270,8 @@ class PlanRequest {
       micronutrientWeeklyMinFraction:
           (json['micronutrient_weekly_min_fraction'] as num?)?.toDouble() ??
               1.0,
+      micronutrientMustMeet:
+          List<String>.from(json['micronutrient_must_meet'] ?? const []),
       maxDailyCalories: (json['max_daily_calories'] as num?)?.toInt(),
       planningMode: json['planning_mode'] as String?,
       recipeIds: (json['recipe_ids'] as List<dynamic>?)
@@ -308,6 +314,9 @@ class PlanRequest {
     final micros = micronutrientGoals;
     if (micros != null && micros.isNotEmpty) {
       map['micronutrient_goals'] = micros;
+    }
+    if (micronutrientMustMeet.isNotEmpty) {
+      map['micronutrient_must_meet'] = micronutrientMustMeet;
     }
     final maxCals = maxDailyCalories;
     if (maxCals != null) {
@@ -359,6 +368,7 @@ class PlanRequest {
         ingredientSource: ingredientSource,
         micronutrientGoals: micronutrientGoals,
         micronutrientWeeklyMinFraction: micronutrientWeeklyMinFraction,
+        micronutrientMustMeet: micronutrientMustMeet,
         maxDailyCalories: maxDailyCalories,
         planningMode: mode,
         recipeIds: recipeIds,

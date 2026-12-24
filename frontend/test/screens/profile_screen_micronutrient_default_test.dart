@@ -254,6 +254,34 @@ void main() {
   });
 
   testWidgets(
+      'Given goals, When one is flagged must-meet and saved, Then only that '
+      'key is stored, and clearing its goal drops it', (tester) async {
+    final profile = await _savedUser(
+      FakeMicronutrientDefaultsServer(),
+      microGoals: const {'vitamin_c_mg': 75, 'iron_mg': 18},
+    );
+    await _pumpProfile(tester, profile);
+
+    IconButton flag(String key) => tester
+        .widget<IconButton>(find.byKey(ProfileScreen.microMustMeetKey(key)));
+    expect(flag('iron_mg').isSelected, isFalse);
+    expect(find.byKey(ProfileScreen.microMustMeetKey('zinc_mg')),
+        findsNothing); // no goal, nothing to require
+
+    await tester.tap(find.byKey(ProfileScreen.microMustMeetKey('iron_mg')));
+    await tester.pump();
+    expect(flag('iron_mg').isSelected, isTrue);
+    await _saveProfile(tester);
+    expect(profile.profile.micronutrientMustMeet, ['iron_mg']);
+
+    await tester.enterText(
+        find.byKey(ProfileScreen.microFieldKey('iron_mg')), '');
+    await tester.pump();
+    await _saveProfile(tester);
+    expect(profile.profile.micronutrientMustMeet, isEmpty);
+  });
+
+  testWidgets(
       'Given a saved demographic and no goals, When the screen opens, Then it '
       'starts from that default', (tester) async {
     final server = FakeMicronutrientDefaultsServer();

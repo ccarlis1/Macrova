@@ -24,6 +24,8 @@ class ProfileScreen extends StatefulWidget {
 
   /// Key of the goal field for nutrient [key] (e.g. `vitamin_c_mg`).
   static Key microFieldKey(String key) => Key('micronutrient_goal_$key');
+  static Key microMustMeetKey(String key) =>
+      Key('micronutrient_must_meet_$key');
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -49,6 +51,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final Map<String, TextEditingController> _microCtrls;
 
   final _micronutrientTauCtrl = TextEditingController();
+  /// Nutrients flagged must-meet. A flag without a goal is not saved.
+  final Set<String> _microMustMeet = {};
 
   // API keys
   final _ingredientApiKeyCtrl = TextEditingController();
@@ -145,6 +149,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     _micronutrientTauCtrl.text =
         _formatDecimal(profile.micronutrientWeeklyMinFraction);
+    _microMustMeet
+      ..clear()
+      ..addAll(profile.micronutrientMustMeet);
     _ingredientApiKeyCtrl.text = profile.ingredientApiKey;
     _llmApiKeyCtrl.text = profile.llmApiKey;
     final prov = profile.llmProvider.trim().toLowerCase();
@@ -307,6 +314,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       allergies: List.from(_allergies),
       micronutrientGoals: MicronutrientGoals.fromStringMap(_microRawFromControllers()),
       micronutrientWeeklyMinFraction: tau.clamp(1e-6, 1.0),
+      micronutrientMustMeet: [
+        for (final e in kMicronutrientsInDisplayOrder)
+          if (_microMustMeet.contains(e.key) && _hasMicroGoal(e.key)) e.key,
+      ],
       ingredientApiKey: _ingredientApiKeyCtrl.text.trim(),
       llmApiKey: _llmApiKeyCtrl.text.trim(),
       llmProvider: _llmProvider,
@@ -426,13 +437,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  bool _hasMicroGoal(String key) =>
+      (double.tryParse(_microCtrls[key]!.text.trim()) ?? 0) > 0;
+
   Widget _microField(MicronutrientFieldDisplay m) {
+    final hasGoal = _hasMicroGoal(m.key);
+    final mustMeet = hasGoal && _microMustMeet.contains(m.key);
     return TextFormField(
       key: ProfileScreen.microFieldKey(m.key),
       controller: _microCtrls[m.key],
       decoration: InputDecoration(
         labelText: m.label,
         suffixText: m.unit,
+        suffixIcon: !hasGoal
+            ? null
+            : IconButton(
+                key: ProfileScreen.microMustMeetKey(m.key),
+                isSelected: mustMeet,
+                icon: const Icon(Icons.flag_outlined),
+                selectedIcon: Icon(
+                  Icons.flag,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                tooltip: mustMeet
+                    ? '${m.label} is must-meet. Tap to make it a goal'
+                    : 'Make ${m.label} must-meet',
+                onPressed: () => setState(() => mustMeet
+                    ? _microMustMeet.remove(m.key)
+                    : _microMustMeet.add(m.key)),
+              ),
       ),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       onChanged: _onMicroEdited,
@@ -794,6 +827,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                     // Micronutrient Goals (parity with config/user_profile.yaml)
                     const SectionHeader(title: 'Micronutrient Goals (daily)'),
+                    Text(
+                      'Plans get as close to these as they can and list any '
+                      'shortfall. Flag a goal to make it must-meet: the plan '
+                      'then fails rather than miss it.',
+                      style: MacrovaTypography.caption(tokens.inkTertiary),
+                    ),
+                    const SizedBox(height: MacrovaSpacing.sm),
                     ..._microDefaultStatus(tokens),
                     const SizedBox(height: MacrovaSpacing.lg),
                     _microSection('Vitamins', vitamins),
@@ -807,7 +847,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       controller: _micronutrientTauCtrl,
                       onChanged: _onMicroEdited,
                       decoration: const InputDecoration(
-                        labelText: 'Micronutrient weekly min fraction (τ)',
+                        labelText: 'Must-meet weekly min fraction (τ)',
                       ),
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,

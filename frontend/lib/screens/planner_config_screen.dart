@@ -377,6 +377,7 @@ class PlannerConfigScreen extends StatelessWidget {
       ingredientSource: planProvider.ingredientSource,
       micronutrientGoals: profile.micronutrientGoals.toPlanMicronutrientGoals(),
       micronutrientWeeklyMinFraction: profile.micronutrientWeeklyMinFraction,
+      micronutrientMustMeet: profile.planMicronutrientMustMeet,
       maxDailyCalories: profile.maxDailyCalories,
       planningMode: planProvider.planningMode,
       recipeIds: recipeIds,

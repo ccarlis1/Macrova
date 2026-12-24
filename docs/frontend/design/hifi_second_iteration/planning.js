@@ -102,6 +102,7 @@ function generate(c, first = false) {
     if (!a.length) problem = eligible().length ? 'exclusions' : 'empty'
     else if (profile.limitOn && +profile.limit < targets[0]) problem = 'limit'
     else if (targets[1] > 160) problem = 'target'
+    if (!problem && missingRequired().length) problem = 'micro'
     if (!problem && c.mode === 'AI-assisted') {
       // Demonstrate an assisted result with a local variation of the sample dinner.
       const name = 'Sesame fried rice'
@@ -126,11 +127,48 @@ function generate(c, first = false) {
     root(home)
   }, 850)
 }
+const nutrientName = (i) => nutrients[i].replace(/^[A-Z](?![0-9])/, (c) => c.toLowerCase())
+function requiredGoals() {
+  return nutrients
+    .map((_, i) => i)
+    .filter((i) => i !== sodium && profile.required?.[i] && +profile.goals[i] > 0)
+}
+function missingRequired() {
+  const kcal = total(meals.flat())[0]
+  return requiredGoals().filter((i) => nutrientAmount(kcal, i) < profile.goals[i] * meals.length)
+}
+function advisories(kcal, n) {
+  const low = nutrients
+    .map((_, i) => i)
+    .filter((i) => i !== sodium && nutrientAmount(kcal, i) < 0.9 * n * profile.goals[i])
+  const high = +profile.goals[sodium] > 0 && nutrientAmount(kcal, sodium) > profile.goals[sodium] * n
+  if (!low.length && !high) return ''
+  const link = (message, i) =>
+    btn(
+      message + icon('back'),
+      () => {
+        const row = main.querySelector('.plan-micro [data-nutrient="' + i + '"]')
+        row.closest('details').open = true
+        row.closest('details').scrollIntoView({ block: 'start' })
+        row.parentElement.scrollTop = row.offsetTop - row.parentElement.offsetTop
+      },
+      'advice',
+    )
+  const names = low.slice(0, 3).map(nutrientName)
+  if (low.length > 3) names.push(low.length - 3 + ' more')
+  return expand(
+    'Plan generated with advisories',
+    (low.length
+      ? link('This plan is low in ' + new Intl.ListFormat('en').format(names) + '.', low[0])
+      : '') + (high ? link('This plan exceeds your sodium limit.', sodium) : ''),
+  )
+}
 function failure() {
   const fix = () => editProfile(0),
     poolFix = () => push(poolPage)
   const location = conflict ? slotName(conflict.k, config) : ''
   const dish = esc(recipes[conflict?.id]?.name)
+  const missing = missingRequired()[0]
   const issues = {
     target: [
       'No combination of your recipes reaches your calorie and macro targets on ' +
@@ -214,9 +252,11 @@ function failure() {
       () => setup(true, conflict?.k ?? 31),
     ],
     micro: [
-      'Your recipes can’t provide enough potassium and vitamin E over the plan.',
-      'Lower those goals',
-      () => editProfile(2),
+      missing == null
+        ? ''
+        : 'Your recipes can’t provide enough ' + nutrientName(missing) + ', which you set as required.',
+      'Stop requiring it',
+      () => openGoal(missing),
       'Add recipes',
       poolFix,
     ],
@@ -283,13 +323,14 @@ function home(s) {
               c.batches.filter((b) => b.slots.some((k) => weekday(k) === j) || b.cook === j),
               (b) => `<i class="${b.color}"></i>`,
             )}</span>` +
-            (problem && bad === j ? '!' : ''),
+            (problem && problem !== 'micro' && bad === j ? '!' : ''),
           () => move(j),
           (d === j ? 'selected ' : '') + (j ? '' : 'today'),
         ),
     )}</div>`
     if (s.ended) html += box('This plan has ended.' + btn('Plan again', () => setup()))
     if (added) html += box('Recipe(s) added: ' + esc(added))
+    if (s.goalsUpdated) html += box('Goals saved. Re-plan to use them.' + btn('Re-plan', () => setup()))
     if (problem) html += failure()
     const tasks = c.batches.filter((b) => b.cook === d)
     html += list(
@@ -332,9 +373,7 @@ function home(s) {
         .map((x) => x[1])
         .join('') +
       expand('Plan totals', dark(stats(totals, n)) + micro(totals[0], n)) +
-      (!problem
-        ? expand('Plan generated with advisories', hint('Daily totals may vary from your targets.'))
-        : '') +
+      (!problem ? advisories(totals[0], n) : '') +
       ai('Plan with words')
   }
   return screen(appBar(), html, nav(0))
@@ -395,6 +434,13 @@ function setupPage(s) {
       '</div>' +
       line('Nutrition targets · Edit in Profile', targets[0] ? macros(targets) : 'Not set', () =>
         editProfile(0),
+      ) +
+      list(requiredGoals(), (i) =>
+        line(
+          nutrients[i] + ' required',
+          profile.goals[i] + ' ' + unit(i) + ' daily · Edit in Profile',
+          () => openGoal(i),
+        ),
       ) +
       expand(
         'Advanced',

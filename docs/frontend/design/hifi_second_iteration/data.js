@@ -46,10 +46,92 @@ const nutrients =
   'Vitamin A,Vitamin C,Vitamin D,Vitamin E,Vitamin K,B1 Thiamine,B2 Riboflavin,B3 Niacin,B5 Pantothenic acid,B6 Pyridoxine,B12 Cobalamin,Folate,Calcium,Copper,Iron,Magnesium,Manganese,Phosphorus,Potassium,Sodium,Zinc,Selenium,Fiber,Omega-3,Omega-6'.split(
     ',',
   )
-const goals = [
-  900, 90, 0, 15, 120, 1.2, 1.3, 16, 5, 1.3, 2.4, 400, 1000, 0.9, 8, 420, 2.3, 700, 3400, 2300, 11, 55,
-  38, 0, 0,
+// Local snapshots of data/reference, in groups and nutrients display order.
+// Pregnancy and lactation omit vitamin E per default_micronutrient_goals.
+const groupGoals = [
+  [],
+  [
+    900, 90, 600, 15, 120, 1.2, 1.3, 16, 5, 1.3, 2.4, 400, 1000, 0.9, 8, 400, 2.3, 700, 3400, 1500, 11,
+    55, 38, 1.6, 17,
+  ],
+  [
+    700, 75, 600, 15, 90, 1.1, 1.1, 14, 5, 1.3, 2.4, 400, 1000, 0.9, 18, 310, 1.8, 700, 2600, 1500, 8,
+    55, 25, 1.1, 12,
+  ],
+  [
+    770,
+    85,
+    600,
+    '',
+    90,
+    1.4,
+    1.4,
+    18,
+    6,
+    1.9,
+    2.6,
+    600,
+    1000,
+    1.0,
+    27,
+    350,
+    2.0,
+    700,
+    2900,
+    1500,
+    11,
+    60,
+    28,
+    1.4,
+    13,
+  ],
+  [
+    1300,
+    120,
+    600,
+    '',
+    90,
+    1.4,
+    1.6,
+    17,
+    7,
+    2.0,
+    2.8,
+    500,
+    1000,
+    1.3,
+    9,
+    310,
+    2.6,
+    700,
+    2800,
+    1500,
+    12,
+    70,
+    29,
+    1.3,
+    13,
+  ],
 ]
+// Only phosphorus differs between the four groups.
+const limits = {
+  0: 3000,
+  1: 2000,
+  2: 4000,
+  3: 1000,
+  9: 100,
+  11: 1000,
+  12: 2500,
+  13: 10,
+  14: 45,
+  16: 11,
+  17: 4000,
+  20: 40,
+  21: 400,
+}
+const groupLimits = [{}, limits, limits, { ...limits, 17: 3500 }, limits]
+const goals = groupGoals[1]
+const sodium = 19
 const ingredients = [
   ['Ground turkey', 500, 'g', 100, 0, 50],
   ['Kidney beans', 480, 'g', 40, 108, 2],
@@ -90,6 +172,8 @@ const blank = () => ({
   restrictions: [],
   schedule: clone(defaultSchedule),
   goals: [],
+  required: [],
+  editedGoals: [],
 })
 let profile = {
   ...blank(),

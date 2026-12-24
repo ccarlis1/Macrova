@@ -12,6 +12,7 @@ from src.planning.phase0_models import Assignment, DailyTracker, PlanningUserPro
 from src.planning.micronutrient_policy import (
     MICRONUTRIENT_EPSILON,
     sodium_weekly_advisory_max_mg,
+    goals_to_reach,
     must_meet_targets,
     tau_from_profile,
     weekly_minimum_total,
@@ -621,11 +622,11 @@ def build_micronutrient_soft_deficit_warning(
     """List every tracked nutrient below its full prorated goal. Spec Section 6.6.
 
     ``min_req`` is the floor the planner enforced: τ × goal for a must-meet nutrient,
-    0 for a soft one.
+    0 for a soft one. Sodium is a limit, so it is listed only when must-meet.
     """
     must_meet = must_meet_targets(profile)
     tau = tau_from_profile(profile)
-    tracked = profile.micronutrient_targets
+    tracked = goals_to_reach(profile)
     if not tracked:
         return []
     from src.planning.phase0_models import micronutrient_profile_to_dict

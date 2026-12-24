@@ -13,6 +13,7 @@ import random
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Protocol, Tuple
 
+from src.planning.micronutrient_policy import goals_to_reach
 from src.planning.phase4_scoring import preferred_match_count
 from src.planning.phase0_models import (
     DailyTracker,
@@ -61,7 +62,7 @@ def _nutrients_still_needed(
     day_index: int,
 ) -> Dict[str, float]:
     """Currently deficient nutrients and their remaining gaps (read-only)."""
-    tracked = profile.micronutrient_targets
+    tracked = goals_to_reach(profile)
     if not tracked:
         return {}
     w = state.weekly_tracker

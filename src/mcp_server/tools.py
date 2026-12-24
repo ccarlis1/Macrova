@@ -52,7 +52,11 @@ from src.mcp_server.nutrients import (
 from src.models.legacy_schedule_migration import merge_schedule_warnings_into_result
 from src.data_layer import user_data
 from src.nutrition.calculator import NutritionCalculator
-from src.planning.micronutrient_policy import is_below_weekly_minimum, weekly_minimum_total
+from src.planning.micronutrient_policy import (
+    LIMIT_ONLY_NUTRIENTS,
+    is_below_weekly_minimum,
+    weekly_minimum_total,
+)
 from src.planning.planner import plan_meals as run_planner
 from src.providers.summary_hybrid_provider import SummaryHybridIngredientProvider
 
@@ -545,11 +549,12 @@ def _weekly_micronutrients(
     progress = {}
     for key, daily in goals.items():
         total = totals.get(key, 0.0)
+        limit_only = key in LIMIT_ONLY_NUTRIENTS and key not in must_meet
         progress[plain_name(key)] = m.NutrientProgress(
             total=round(total, 1),
             target=round(daily * days, 1),
-            minimum=round(weekly_minimum_total(daily, days, tau), 1),
-            met=not is_below_weekly_minimum(total, daily, days, tau),
+            minimum=0.0 if limit_only else round(weekly_minimum_total(daily, days, tau), 1),
+            met=limit_only or not is_below_weekly_minimum(total, daily, days, tau),
             must_meet=key in must_meet,
         )
     return progress

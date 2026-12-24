@@ -42,7 +42,7 @@ Turns a planning profile (targets, 1–7 day schedule, pins, batch locks) and a 
 | `src/planning/orchestrator.py` | LLM recovery loop, pin/batch/parity hydration | implemented (does I/O and network) |
 | `src/planning/converters.py` | Data-layer → planning models | implemented |
 | `src/planning/allergens.py` | Allergen classes, dietary-flag exclusions | implemented |
-| `src/planning/micronutrient_policy.py` | τ-scaled floor helpers, must-meet filter | implemented |
+| `src/planning/micronutrient_policy.py` | τ-scaled floor helpers, must-meet filter, goals to reach (sodium is limit-only) | implemented |
 | `src/planning/coverage_swaps.py` | Post-search pass that closes soft micronutrient gaps | implemented |
 | `src/planning/slot_attributes.py` | Cook-time cap, workout context, satiety | implemented |
 

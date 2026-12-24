@@ -145,7 +145,7 @@ Checks run on the outputs:
 
 Scenarios up to MB-153 were written when every tracked nutrient was a hard floor. They have no `micronutrient_must_meet` key, which means **every target is must-meet**, and the harness sends them that way. The `soft-floors` scenarios (MB-154 to MB-165) set the key: `[]` makes every goal soft, and a list makes only those hard. Several are soft twins of older scenarios (for example MB-154 of MB-058).
 
-Exact match can't judge a soft goal, because missing one is allowed. `compare.py` therefore records each plan's **coverage**: the mean over tracked nutrients of min(1, total ÷ (goal × days)), plus the nutrients that fall short. `diff_results.py` exits 1 if any scenario's coverage drops.
+Exact match can't judge a soft goal, because missing one is allowed. `compare.py` therefore records each plan's **coverage**: the mean over tracked nutrients (sodium only when must-meet, because it is a limit) of min(1, total ÷ (goal × days)), plus the nutrients that fall short. `diff_results.py` exits 1 if any scenario's coverage drops.
 
 ## Caveats a harness must handle
 

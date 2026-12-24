@@ -87,6 +87,9 @@ def nutrient_coverage(sc, plan):
     ignored because it only scales hard floors. None when nothing is tracked.
     """
     targets = {n: v for n, v in (sc["profile"].get("micronutrient_targets") or {}).items() if v > 0}
+    # Sodium is a limit, not a goal to reach (spec 6.6), unless the scenario requires it.
+    if "sodium_mg" not in sc["profile"].get("micronutrient_must_meet", targets):
+        targets.pop("sodium_mg", None)
     if not targets:
         return None
     D = len(sc["schedule_days"])

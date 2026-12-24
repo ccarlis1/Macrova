@@ -948,6 +948,10 @@ The **full** prorated user goal line remains `daily_RDI × D`; the **minimum** e
 
 **Reporting:** When the plan **passes** weekly validation but, for any tracked `n`, `W.weekly_totals[n] < daily_RDI(n) × D`, the result shall include a **soft deficit** warning (`micronutrient_soft_deficit`) listing `n`, the achieved total, `full_req = daily_RDI × D`, `must_meet`, and `min_req`. `min_req` is `τ × daily_RDI × D` for a must-meet nutrient (listed only when τ < 1.0) and 0 for a soft one.
 
+
+
+**Sodium is a limit, not a goal to reach.** Unless it is must-meet, sodium below its target is not a soft deficit, does not steer scoring or tie-breaks, and is left out of coverage (Section 6.8). Only the sodium advisory below applies to it.
+
   
 
 **Sodium advisory:** If the planned total for Sodium exceeds 200% of **`daily_RDI(Sodium) × D`** — i.e. 200% of the user’s **stated sodium RDI** summed over the horizon **without** applying τ — this should be flagged as a warning in the output. It is not a hard constraint and does not trigger backtracking. (Source: reasoning-logic.md, planner-rules.md)
@@ -1176,7 +1180,7 @@ Because a soft goal never rejects a plan, search can stop at a plan that leaves 
 
   
 
-**Coverage** is the mean, over all tracked micronutrients (must-meet ones included), of `min(1, W.weekly_totals[n] / (daily_RDI(n) × D))`. τ does not apply.
+**Coverage** is the mean, over all tracked micronutrients (must-meet ones included, sodium only when must-meet; Section 6.6), of `min(1, W.weekly_totals[n] / (daily_RDI(n) × D))`. τ does not apply.
 
   
 

@@ -7670,7 +7670,7 @@
   "batches": 0,
   "safety": null,
   "coverage": {
-   "mean": 0.9913,
+   "mean": 0.9909,
    "short": {
     "b1_thiamine_mg": 0.922,
     "fiber_g": 0.887
@@ -7727,10 +7727,8 @@
   "batches": 0,
   "safety": null,
   "coverage": {
-   "mean": 0.9976,
-   "short": {
-    "omega_6_g": 0.94
-   }
+   "mean": 1.0,
+   "short": {}
   }
  },
  {
@@ -7899,7 +7897,7 @@
   "batches": 1,
   "safety": null,
   "coverage": {
-   "mean": 0.9962,
+   "mean": 0.996,
    "short": {
     "vitamin_e_mg": 0.977,
     "b1_thiamine_mg": 0.974,

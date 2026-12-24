@@ -31,6 +31,7 @@ from src.planning.failure_attribution import (
 )
 from src.planning.micronutrient_policy import (
     MICRONUTRIENT_EPSILON,
+    goals_to_reach,
     must_meet_targets,
     tau_from_profile,
     weekly_minimum_total,
@@ -58,10 +59,10 @@ def improve_soft_coverage(
     """Return each day's recipe ids after improving, or None when nothing changed.
 
     ``assignments`` must be a complete, valid plan. Coverage is the mean over all
-    tracked nutrients of min(1, total / full goal), so must-meet nutrients count too
+    goals to reach (not limit-only sodium) of min(1, total / full goal), so must-meet nutrients count too
     and a replacement can't quietly trade them away.
     """
-    goals_by_name = {n: v * D for n, v in sorted(profile.micronutrient_targets.items()) if v > 0}
+    goals_by_name = {n: v * D for n, v in sorted(goals_to_reach(profile).items())}
     must_meet = must_meet_targets(profile)
     if all(n in must_meet for n in goals_by_name):
         return None  # Nothing is soft; the search already enforced every floor.

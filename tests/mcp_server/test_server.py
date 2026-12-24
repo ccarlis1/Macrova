@@ -501,7 +501,9 @@ def test_successful_low_tau_plan_reports_every_goal_met():
     assert out["weekly_micronutrients"]
     for name, progress in out["weekly_micronutrients"].items():
         assert progress["met"] is True, name
-        assert progress["minimum"] == pytest.approx(0.5 * progress["target"], abs=0.1), name
+        # Sodium is a limit, so it has no minimum.
+        expected = 0.0 if name == "Sodium (mg)" else 0.5 * progress["target"]
+        assert progress["minimum"] == pytest.approx(expected, abs=0.1), name
     assert "Below" not in result.content[0].text
 
 

@@ -73,7 +73,7 @@ Sprint 2 BE-17. On both `/plan` (`PlanRequest`) and `/plan-from-text` (`PlanFrom
 `PlanRequest.micronutrient_must_meet` is an optional list of `micronutrient_goals` keys whose weekly floor (τ × goal × days) is hard. Each needs a goal above 0; otherwise the request is 400 `INVALID_REQUEST`.
 
 - **Omitted or empty:** every goal is soft. The plan gets as close as it can and never fails with `FM-4`. **This changes omitted-field behavior on purpose:** before the field existed, every goal was a hard floor. A client that wants that sends all its goal keys here.
-- **Shortfalls** are in `warnings.micronutrient_soft_deficit[]`, one entry per tracked nutrient below its full goal: `nutrient`, `achieved`, `min_req` (0 when soft), `full_req`, `fraction_of_full`, `must_meet`.
+- **Shortfalls** are in `warnings.micronutrient_soft_deficit[]`, one entry per tracked nutrient below its full goal (sodium only when must-meet, because it is a limit): `nutrient`, `achieved`, `min_req` (0 when soft), `full_req`, `fraction_of_full`, `must_meet`.
 - **`/plan-from-text`** has no such field; goals read from the text are soft.
 - **MCP:** `targets.micronutrient_must_meet` works the same way, and each `weekly_micronutrients` entry carries `must_meet`.
 

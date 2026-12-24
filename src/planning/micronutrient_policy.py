@@ -3,7 +3,8 @@
 A floor is hard only for nutrients in ``micronutrient_must_meet``. Every other tracked
 nutrient is soft: it steers scoring and the coverage pass, and a shortfall is reported
 but never rejects a plan. Enforcement must read ``must_meet_targets``, not
-``micronutrient_targets``.
+``micronutrient_targets``. Code that steers toward or reports on goals must read
+``goals_to_reach``.
 
 Planning phases must use these helpers for any comparison against the weekly or
 cumulative micronutrient *floor* instead of inlining ``daily_rdi * D`` or
@@ -19,6 +20,10 @@ from typing import Any, Dict
 
 # Tolerance for floating-point boundaries (matches legacy phase7 normalization).
 MICRONUTRIENT_EPSILON = 1e-9
+
+# Nutrients to stay under, not reach. Eating less than the goal is never a shortfall;
+# too much is reported by the sodium advisory (spec 6.6).
+LIMIT_ONLY_NUTRIENTS = frozenset({"sodium_mg"})
 
 
 def validate_micronutrient_weekly_min_fraction(tau: float) -> float:
@@ -56,6 +61,20 @@ def must_meet_targets(profile: Any) -> Dict[str, float]:
     targets = getattr(profile, "micronutrient_targets", None) or {}
     chosen = set(getattr(profile, "micronutrient_must_meet", None) or ())
     return {n: rdi for n, rdi in sorted(targets.items()) if n in chosen and rdi > 0}
+
+
+def goals_to_reach(profile: Any) -> Dict[str, float]:
+    """Daily targets more intake helps with: every tracked nutrient except limit-only ones.
+
+    A limit-only nutrient counts only when the user made it must-meet. Sorted by name.
+    """
+    targets = getattr(profile, "micronutrient_targets", None) or {}
+    must_meet = must_meet_targets(profile)
+    return {
+        n: rdi
+        for n, rdi in sorted(targets.items())
+        if rdi > 0 and (n not in LIMIT_ONLY_NUTRIENTS or n in must_meet)
+    }
 
 
 def tau_from_profile(profile: Any) -> float:

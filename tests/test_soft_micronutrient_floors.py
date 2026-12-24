@@ -11,6 +11,7 @@ from src.data_layer.user_profile import UserProfileLoader
 from src.planning import coverage_swaps
 from src.planning.converters import convert_profile
 from src.planning.coverage_swaps import improve_soft_coverage
+from src.planning.micronutrient_policy import goals_to_reach
 from src.planning.orchestrator import build_plan_request_from_profile
 from src.planning.phase0_models import (
     Assignment,
@@ -206,3 +207,44 @@ def test_yaml_field_loads_travels_to_http_and_skips_entries_without_a_goal(tmp_p
     assert profile.micronutrient_must_meet == ["iron_mg"]
     assert "zinc_mg" in capsys.readouterr().err
     assert build_plan_request_from_profile(profile, [], [], None, days=1)["micronutrient_must_meet"] == ["iron_mg"]
+
+
+# --- Sodium is a limit, not a goal to reach (spec 6.6) ---
+
+
+def _salty(rid, sodium, iron=0.0):
+    r = _recipe(rid, iron=iron)
+    r.nutrition.micronutrients.sodium_mg = sodium
+    return r
+
+
+def test_low_sodium_is_not_a_shortfall():
+    pool = [_salty(f"r{i}", 100.0, iron=2.0) for i in range(4)]
+    result = plan_meals(_profile(1, {"sodium_mg": 1500.0, "iron_mg": 10.0}), pool, 1)
+    assert result.success is True
+    assert [w["nutrient"] for w in result.warning["micronutrient_soft_deficit"]] == ["iron_mg"]
+
+
+def test_high_sodium_still_gets_the_advisory():
+    pool = [_salty(f"r{i}", 2000.0) for i in range(4)]
+    result = plan_meals(_profile(1, {"sodium_mg": 1500.0}), pool, 1)
+    assert result.success is True
+    assert result.warning["type"] == "sodium_advisory"
+
+
+def test_must_meet_sodium_is_still_enforced():
+    pool = [_salty(f"r{i}", 100.0) for i in range(4)]
+    result = plan_meals(_profile(1, {"sodium_mg": 1500.0}, must_meet=["sodium_mg"]), pool, 1)
+    assert (result.success, result.failure_mode) == (False, "FM-4")
+
+
+def test_coverage_pass_does_not_add_salt():
+    pool = [_salty("a", 100.0), _salty("b", 100.0), _salty("salty", 1500.0)]
+    assert _improve(_profile(1, {"sodium_mg": 1500.0}), pool, [["a", "b"]]) is None
+    assert _improve(_profile(1, {"sodium_mg": 1500.0, "iron_mg": 1.0}), pool, [["a", "b"]]) is None
+
+
+@pytest.mark.parametrize("must_meet", [(), ("sodium_mg",)])
+def test_goals_to_reach_counts_sodium_only_when_must_meet(must_meet):
+    profile = _profile(1, {"sodium_mg": 1500.0, "iron_mg": 8.0, "zinc_mg": 0.0}, must_meet=must_meet)
+    assert goals_to_reach(profile) == ({"sodium_mg": 1500.0, "iron_mg": 8.0} if must_meet else {"iron_mg": 8.0})

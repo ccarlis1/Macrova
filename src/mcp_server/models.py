@@ -198,7 +198,8 @@ class NutrientProgress(BaseModel):
     minimum: float = Field(
         description=(
             "target × micronutrient_weekly_min_fraction (equal to target at 1.0). The planner "
-            "enforces it only when must_meet is true."
+            "enforces it only when must_meet is true. 0 for sodium unless must_meet: its target "
+            "is a level to stay near or under, not to reach."
         )
     )
     met: bool = Field(description="True when total reaches minimum.")

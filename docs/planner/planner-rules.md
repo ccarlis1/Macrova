@@ -15,6 +15,7 @@ Normative product rules and hard constraints for the meal planner. Referenced by
   `W.weekly_totals[n] ≥ daily_RDI(n) × D` — i.e. the full **prorated weekly RDI** over the planning horizon `D`.
 - **Relaxed mode (τ < 1.0):** The **hard minimum** for acceptance is  
   `W.weekly_totals[n] ≥ τ × daily_RDI(n) × D` for every must-meet `n`. This is a **documented product option**; implementations should surface transparency (e.g. warnings when achieved intake is below the full prorated RDI but still above the τ floor). See MEALPLAN Specification Section 6.6 and reporting notes for FM-4.
+- **Sodium is a limit, not a goal to reach.** Low sodium is never reported as a shortfall and never steers recipe choice, unless the user lists it in `micronutrient_must_meet`. Too much is covered by the sodium advisory below.
 - **Monotonicity:** Raising τ (e.g. from 0.9 to 1.0) can only shrink the set of acceptable plans; it never relaxes requirements.
 
 ### Upper limits (UL)

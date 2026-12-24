@@ -34,8 +34,9 @@ INSTRUCTIONS = (
 
 PLAN_DESCRIPTION = (
     "Generate a meal plan of 1–7 days from the user's nutrition targets, schedule and recipes. "
-    "The planner is deterministic and guarantees daily macro limits and weekly micronutrient "
-    "minimums. If no valid plan exists, the result has status \"failed\" with an explanation "
+    "The planner is deterministic and guarantees daily macro limits and the weekly minimum "
+    "of every must-meet micronutrient. Other micronutrient goals are targets: the plan gets as "
+    "close as it can, and the result says which fall short. Tell the user about those. If no valid plan exists, the result has status \"failed\" with an explanation "
     "and a suggested fix. Tell the user about it and ask them what to change. Never change "
     "targets, exclusions, pins or the schedule on your own to make a plan succeed."
 )

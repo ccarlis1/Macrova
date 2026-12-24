@@ -223,6 +223,10 @@ class UserProfile:
     # τ: minimum fraction of prorated weekly RDI (daily × D) required per tracked nutrient (default strict)
     micronutrient_weekly_min_fraction: float = 1.0
 
+    # Tracked nutrients the plan must reach (τ × goal over the horizon). Any other target
+    # is a soft goal: scored and reported, never a reason to fail the plan.
+    micronutrient_must_meet: Optional[List[str]] = None
+
     # Canonical per-day schedule (meals + workouts). When set, ``schedule`` is
     # derived meal-only (1–4) for legacy planner paths.
     schedule_days: Optional[List[DaySchedule]] = None

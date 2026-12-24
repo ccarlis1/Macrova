@@ -15,23 +15,27 @@ Area `planning` · prefixes: `src/planning/` · hand doc: `docs/architecture/map
 - **`src/planning/converters.py`** — Conversion layer from data layer (Recipe, UserProfile) to planning layer (PlanningRecipe, PlanningUserProfile).
   - functions: convert_profile, convert_recipes, extract_ingredient_names, normalize_schedule_days_for_api
   - imports: src.data_layer.exceptions, src.data_layer.models, src.models.schedule, src.nutrition.calculator, src.planning.allergens, src.planning.phase0_models
-  - imported by: src.api.server, src.cli, src.data_layer.user_profile, src.planning, src.planning.orchestrator · tests: 15 · tooling: 3
+  - imported by: src.api.server, src.cli, src.data_layer.user_profile, src.planning, src.planning.orchestrator · tests: 16 · tooling: 3
+- **`src/planning/coverage_swaps.py`** — Raise soft micronutrient coverage of a finished plan. Spec Section 6.8.
+  - functions: improve_soft_coverage
+  - imports: src.data_layer.models, src.planning.failure_attribution, src.planning.micronutrient_policy, src.planning.phase0_models, src.planning.phase4_scoring
+  - imported by: src.planning.phase7_search · tests: 1
 - **`src/planning/failure_attribution.py`** — Post-search failure attribution (C2a). Spec §11 steps 2–3.
   - classes: Attribution; functions: daily_tracker_to_micro_profile, daily_validation, diagnose_exhausted_search, weekly_tracker_from_best_micro
   - imports: src.data_layer.models, src.data_layer.upper_limits, src.planning.micronutrient_policy, src.planning.phase0_models, src.planning.phase6_candidates, src.planning.slot_attributes
-  - imported by: src.planning.phase3_feasibility, src.planning.phase7_search · tests: 2
+  - imported by: src.planning.coverage_swaps, src.planning.phase3_feasibility, src.planning.phase7_search · tests: 2
 - **`src/planning/micronutrient_policy.py`** — Canonical τ-scaled weekly micronutrient minimums (prorated RDI × horizon).
-  - functions: cumulative_minimum_total, is_below_weekly_minimum, sodium_weekly_advisory_max_mg, tau_from_profile, validate_micronutrient_weekly_min_fraction, weekly_minimum_total
+  - functions: cumulative_minimum_total, is_below_weekly_minimum, must_meet_targets, sodium_weekly_advisory_max_mg, tau_from_profile, validate_micronutrient_weekly_min_fraction, weekly_minimum_total
   - imports: —
-  - imported by: src.data_layer.user_profile, src.llm.recovery_diagnosis, src.mcp_server.tools, src.planning.failure_attribution, src.planning.phase10_reporting, src.planning.phase3_feasibility, src.planning.phase7_search · tests: 1
+  - imported by: src.data_layer.user_profile, src.llm.recovery_diagnosis, src.mcp_server.tools, src.planning.coverage_swaps, src.planning.failure_attribution, src.planning.phase10_reporting, src.planning.phase3_feasibility, src.planning.phase7_search · tests: 1
 - **`src/planning/orchestrator.py`** — —
   - classes: LLMFeedbackOrchestratorError, LLMPlanningModeError, ParityPlanContext; functions: apply_persisted_pins_to_profile, build_plan_request_from_profile, build_planned_meal_metadata_index, hydrate_parity_plan_context, parity_diagnostics_payload, plan_with_llm_feedback, planning_batch_locks_from_batches
   - imports: src.config.llm_settings, src.data_layer.meal_prep, src.data_layer.models, src.data_layer.recipe_db, src.data_layer.user_data, src.data_layer.user_profile, src.ingestion.ingredient_cache, src.ingestion.usda_client, src.llm.client, src.llm.feedback_cache, src.llm.planner_assistant, src.llm.recipe_generator, src.llm.recipe_validator, src.llm.recovery_diagnosis, src.llm.recovery_types, src.llm.repository, src.llm.schemas, src.llm.time_bucket, src.llm.types, src.llm.usda_contract, src.models.legacy_schedule_migration, src.nutrition.calculator, src.planning.converters, src.planning.phase0_models, src.planning.phase10_reporting, src.planning.planner, src.providers.api_provider, src.providers.ingredient_provider
-  - imported by: src.api.error_mapping, src.api.server, src.cli · tests: 13 · tooling: 5
+  - imported by: src.api.error_mapping, src.api.server, src.cli · tests: 14 · tooling: 5
 - **`src/planning/phase0_models.py`** — Phase 0: Spec-compliant inputs and state structures for the meal plan algorithm.
   - classes: Assignment, DailyTracker, MealSlot, PlanningBatchLock, PlanningRecipe, PlanningUserProfile, WeeklyTracker; functions: get_effective_nutrition, micronutrient_profile_to_dict, validate_planning_horizon, validate_schedule_structure
   - imports: src.data_layer.models
-  - imported by: src.api.failure_explanations, src.api.server, src.llm.recovery_diagnosis, src.output.formatters, src.planning.converters, src.planning.failure_attribution, src.planning.orchestrator, src.planning.phase10_reporting, src.planning.phase1_state, src.planning.phase2_constraints, src.planning.phase3_feasibility, src.planning.phase4_scoring, src.planning.phase5_ordering, src.planning.phase6_candidates, src.planning.phase7_search, src.planning.phase9_carb_scaling, src.planning.planner, src.planning.slot_attributes · tests: 34 · tooling: 2
+  - imported by: src.api.failure_explanations, src.api.server, src.llm.recovery_diagnosis, src.output.formatters, src.planning.converters, src.planning.coverage_swaps, src.planning.failure_attribution, src.planning.orchestrator, src.planning.phase10_reporting, src.planning.phase1_state, src.planning.phase2_constraints, src.planning.phase3_feasibility, src.planning.phase4_scoring, src.planning.phase5_ordering, src.planning.phase6_candidates, src.planning.phase7_search, src.planning.phase9_carb_scaling, src.planning.planner, src.planning.slot_attributes · tests: 35 · tooling: 2
 - **`src/planning/phase10_reporting.py`** — Phase 10: Structured failure reporting and sodium advisory. Spec Section 11.
   - classes: Failure, MealPlanResult; functions: append_batch_tag_mismatch_warning, assignment_to_dict, build_failure, build_micronutrient_soft_deficit_warning, build_plan_snapshot, build_report_fm1, build_report_fm2, build_report_fm3, build_report_fm4, build_report_fm5, build_report_fm_batch_conflict, build_report_fm_tag_empty, build_sodium_warning, daily_tracker_to_dict, ensure_report_failures, fix_hint_for_code, normalize_failure_object, normalize_planner_report, result_from_failure, result_from_success
   - imports: src.planning.micronutrient_policy, src.planning.phase0_models
@@ -49,9 +53,9 @@ Area `planning` · prefixes: `src/planning/` · hand doc: `docs/architecture/map
   - imports: src.data_layer.models, src.planning.failure_attribution, src.planning.micronutrient_policy, src.planning.phase0_models
   - imported by: src.llm.recovery_diagnosis, src.planning.phase6_candidates, src.planning.phase7_search, src.planning.phase9_carb_scaling · tests: 4
 - **`src/planning/phase4_scoring.py`** — Phase 4: Cost function (scoring module). Spec Section 8.
-  - classes: RecipeLike, ScoringConfig, ScoringStateView; functions: balance, composite_score, get_daily_tracker, meal_type_bonus, meal_type_matches, micronutrient_match, nutrition_match, preferred_match_count, preferred_tag_bonus, satiety_match, schedule_match, variety_penalty
+  - classes: RecipeLike, ScoringConfig, ScoringStateView; functions: balance, composite_score, get_daily_tracker, meal_type_bonus, meal_type_matches, micronutrient_match, nutrition_match, preferred_match_count, preferred_slot_tag_matches, preferred_tag_bonus, satiety_match, schedule_match, variety_penalty
   - imports: src.planning.phase0_models, src.planning.phase1_state, src.planning.slot_attributes
-  - imported by: src.llm.recipe_validator, src.llm.recovery_diagnosis, src.output.formatters, src.planning.phase5_ordering, src.planning.phase7_search · tests: 2 · tooling: 2
+  - imported by: src.llm.recipe_validator, src.llm.recovery_diagnosis, src.output.formatters, src.planning.coverage_swaps, src.planning.phase5_ordering, src.planning.phase7_search · tests: 2 · tooling: 2
 - **`src/planning/phase5_ordering.py`** — Phase 5: Heuristic ordering (tie-breaking cascade). Spec Section 7.1.
   - classes: OrderingStateView, RecipeLike; functions: deficit_reduction, gap_fill_count, get_daily_tracker, liked_foods_count, order_scored_candidates, ordering_key
   - imports: src.planning.phase0_models, src.planning.phase1_state, src.planning.phase4_scoring
@@ -62,7 +66,7 @@ Area `planning` · prefixes: `src/planning/` · hand doc: `docs/architecture/map
   - imported by: src.planning.failure_attribution, src.planning.phase7_search · tests: 2
 - **`src/planning/phase7_search.py`** — Phase 7: Backtracking and search orchestration. Spec Sections 6.1–6.6, 9, 10, 11.
   - classes: PlannerStateError, SearchStats; functions: run_meal_plan_search
-  - imports: src.data_layer.models, src.planning.failure_attribution, src.planning.micronutrient_policy, src.planning.phase0_models, src.planning.phase10_reporting, src.planning.phase1_state, src.planning.phase3_feasibility, src.planning.phase4_scoring, src.planning.phase5_ordering, src.planning.phase6_candidates, src.planning.phase9_carb_scaling, src.planning.slot_attributes
+  - imports: src.data_layer.models, src.planning.coverage_swaps, src.planning.failure_attribution, src.planning.micronutrient_policy, src.planning.phase0_models, src.planning.phase10_reporting, src.planning.phase1_state, src.planning.phase3_feasibility, src.planning.phase4_scoring, src.planning.phase5_ordering, src.planning.phase6_candidates, src.planning.phase9_carb_scaling, src.planning.slot_attributes
   - imported by: src.planning.planner · tests: 6 · tooling: 1
 - **`src/planning/phase9_carb_scaling.py`** — Phase 9: Primary Carb Downscaling. Spec Section 6.7.
   - functions: compute_variant_nutrition, generate_scaled_variants, is_recipe_scalable, load_scalable_carb_sources
@@ -71,7 +75,7 @@ Area `planning` · prefixes: `src/planning/` · hand doc: `docs/architecture/map
 - **`src/planning/planner.py`** — Single public planning API. Wraps phase7 search with validation.
   - functions: plan_meals
   - imports: src.data_layer.models, src.planning.phase0_models, src.planning.phase10_reporting, src.planning.phase7_search
-  - imported by: src.api.server, src.cli, src.mcp_server.tools, src.planning, src.planning.orchestrator · tests: 10 · tooling: 3
+  - imported by: src.api.server, src.cli, src.mcp_server.tools, src.planning, src.planning.orchestrator · tests: 11 · tooling: 3
 - **`src/planning/slot_attributes.py`** — Derived slot attributes. Spec Section 2.1.2.
   - functions: activity_context, activity_context_for_profile, cooking_time_max, explicit_workout_gaps_for_day, is_workout_slot, satiety_requirement, time_until_next_meal
   - imports: src.planning.phase0_models

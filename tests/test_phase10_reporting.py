@@ -27,7 +27,7 @@ def _week_tracker(micro: MicronutrientProfile) -> WeeklyTracker:
     )
 
 
-def _profile(tau: float, targets: dict) -> PlanningUserProfile:
+def _profile(tau: float, targets: dict, must_meet: list | None = None) -> PlanningUserProfile:
     return PlanningUserProfile(
         daily_calories=2000,
         daily_protein_g=100.0,
@@ -36,6 +36,7 @@ def _profile(tau: float, targets: dict) -> PlanningUserProfile:
         schedule=[[MealSlot("12:00", 2, "lunch")]],
         micronutrient_targets=targets,
         micronutrient_weekly_min_fraction=tau,
+        micronutrient_must_meet=list(targets) if must_meet is None else must_meet,
     )
 
 
@@ -77,6 +78,24 @@ def test_soft_deficit_empty_when_tau_strict():
     profile = _profile(1.0, {"iron_mg": 10.0})
     wt = _week_tracker(MicronutrientProfile(iron_mg=9.5))
     assert build_micronutrient_soft_deficit_warning(wt, profile, 1) == []
+
+
+def test_soft_goal_below_target_is_reported_with_no_enforced_minimum():
+    """A soft goal is reported at any τ; only a must-meet nutrient has a min_req."""
+    profile = _profile(1.0, {"iron_mg": 10.0, "zinc_mg": 10.0}, must_meet=["zinc_mg"])
+    wt = _week_tracker(MicronutrientProfile(iron_mg=4.0, zinc_mg=10.0))
+    assert build_micronutrient_soft_deficit_warning(wt, profile, 1) == [
+        {
+            "nutrient": "iron_mg", "achieved": 4.0, "min_req": 0.0, "full_req": 10.0,
+            "fraction_of_full": pytest.approx(0.4), "must_meet": False,
+        }
+    ]
+
+
+def test_fm4_report_names_only_must_meet_nutrients():
+    profile = _profile(1.0, {"iron_mg": 10.0, "zinc_mg": 10.0}, must_meet=["zinc_mg"])
+    report = build_report_fm4(_week_tracker(MicronutrientProfile()), profile, 1)
+    assert [d["nutrient"] for d in report["deficient_nutrients"]] == ["zinc_mg"]
 
 
 def test_d1_soft_deficit_warning_on_success():

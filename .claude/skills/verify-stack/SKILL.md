@@ -117,11 +117,11 @@ always an input difference, not a planner bug:
 | FM-1 | Unfillable slot — no recipe satisfies the slot's hard constraints | Pool size after tag/exclusion filtering for that slot; busyness vs cooking times |
 | FM-2 | Daily infeasibility — no combination fits the day's macro bounds | Per-meal calorie/macro math vs daily targets; `max_daily_calories` |
 | FM-3 | Pinned conflict — a pin violates constraints or collides | `pinned_assignments` keys `(day_index, slot_index)` valid? Pinned recipe still in pool? |
-| FM-4 | Weekly micronutrient floor unmet (τ × daily_RDI × D) | Which nutrient, in `report`; is τ intentionally 1.0? ULs are daily and unaffected by τ |
+| FM-4 | Must-meet micronutrient floor unmet (τ × daily_RDI × D) | Which nutrient, in `report`; should it be in `micronutrient_must_meet`? Is τ intentionally 1.0? ULs are daily and unaffected by τ |
 | FM-5 | Attempt limit exhausted | `stats` attempts; usually over-constrained, not a bug |
 
 Rules that trip people (normative in `docs/planner/mealplan-specification-v3.md`; summarized in `docs/architecture/map/planning.md`): ULs are enforced **per day,
-never averaged**; τ relaxes only the weekly RDI floor, never ULs; the sodium advisory compares
+never averaged**; micronutrient goals are soft unless must-meet; τ relaxes only the must-meet weekly floor, never ULs; the sodium advisory compares
 against the un-relaxed goal. A "wrong-looking" FM-4 vs success difference between two runs is
 usually `ingredient_source` mismatch (local vs USDA nutrition values), not planner logic.
 

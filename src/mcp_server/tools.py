@@ -350,11 +350,21 @@ def _plain_warnings(value: Any) -> Iterable[str]:
             yield value.strip()
     elif isinstance(value, Mapping):
         for key, item in value.items():
-            if key not in {"type", "code", "deprecated"}:
+            if key == "micronutrient_soft_deficit":
+                yield from _below_goal_warning(item)
+            elif key not in {"type", "code", "deprecated"}:
                 yield from _plain_warnings(item)
     elif isinstance(value, (list, tuple)):
         for item in value:
             yield from _plain_warnings(item)
+
+
+def _below_goal_warning(items: Sequence[Mapping[str, Any]]) -> Iterable[str]:
+    """One sentence naming every goal the plan falls short of, lowest coverage first."""
+    if items:
+        ordered = sorted(items, key=lambda i: (float(i["fraction_of_full"]), str(i["nutrient"])))
+        listed = ", ".join(f"{plain_name(i['nutrient'])} {float(i['fraction_of_full']):.0%}" for i in ordered)
+        yield f"Below the full goal over the plan: {listed}."
 
 
 def _failure(out: Mapping[str, Any]) -> Optional[m.Failure]:
@@ -433,7 +443,7 @@ def _micronutrient_goals(targets: m.Targets) -> Tuple[Dict[str, float], Tuple[st
     demographic). With it: each given value replaces the default for that nutrient (0
     removes it), and an empty map means no goals. Only the untouched default reports
     left-out nutrients. Goals come back in ``NUTRIENT_KEYS`` order, so the request's
-    JSON key order never changes the plan. With a demographic, a goal whose weekly
+    JSON key order never changes the plan. With a demographic, a must-meet goal whose weekly
     floor (τ × goal per day) is above that nutrient's daily upper limit is rejected:
     no plan could meet it.
     """
@@ -460,8 +470,22 @@ def _micronutrient_goals(targets: m.Targets) -> Tuple[Dict[str, float], Tuple[st
         merged = {**base, **{k: float(v) for k, v in override.items()}}
         left_out = ()
     goals = {k: merged[k] for k in NUTRIENT_KEYS if merged.get(k, 0) > 0}
-    _check_goals_under_upper_limits(goals, targets.demographic, _tau(targets))
+    must_meet = {k: goals[k] for k in _must_meet(targets, goals)}
+    _check_goals_under_upper_limits(must_meet, targets.demographic, _tau(targets))
     return goals, left_out
+
+
+def _must_meet(targets: m.Targets, goals: Mapping[str, float]) -> List[str]:
+    """The must-meet nutrients in goal order. Each one needs a goal to be measured against."""
+    chosen = set(targets.micronutrient_must_meet)
+    missing = sorted(chosen - set(goals))
+    if missing:
+        raise InputError(
+            f"targets.micronutrient_must_meet names {', '.join(repr(k) for k in missing)} without a "
+            f"goal. Add a daily amount in targets.micronutrient_goals, using these keys: "
+            f"{', '.join(NUTRIENT_KEYS)}."
+        )
+    return [k for k in goals if k in chosen]
 
 
 def _check_goals_under_upper_limits(goals: Mapping[str, float], demographic: Optional[str], tau: float) -> None:
@@ -475,8 +499,9 @@ def _check_goals_under_upper_limits(goals: Mapping[str, float], demographic: Opt
                 f"The {plain_name(key)} goal ({key}: {goal:g} per day) can't be met: at a weekly "
                 f"fraction of {tau:.1f} the plan would need {tau * goal:g} per day on average, above "
                 f"the daily upper limit of {limit:g} for {demographic}. Lower that goal in "
-                f"targets.micronutrient_goals (or set it to 0), or lower "
-                f"targets.micronutrient_weekly_min_fraction."
+                f"targets.micronutrient_goals (or set it to 0), lower "
+                f"targets.micronutrient_weekly_min_fraction, or take it out of "
+                f"targets.micronutrient_must_meet."
             )
 
 
@@ -503,7 +528,11 @@ def _left_out_warning(
 
 
 def _weekly_micronutrients(
-    out: Mapping[str, Any], goals: Mapping[str, float], days: int, tau: float = 1.0
+    out: Mapping[str, Any],
+    goals: Mapping[str, float],
+    days: int,
+    tau: float = 1.0,
+    must_meet: Sequence[str] = (),
 ) -> Dict[str, m.NutrientProgress]:
     """Weekly totals against each goal. ``met`` uses the planner's own floor (τ × goal × days)."""
     if not goals or not out.get("daily_plans"):
@@ -520,6 +549,7 @@ def _weekly_micronutrients(
             target=round(daily * days, 1),
             minimum=round(weekly_minimum_total(daily, days, tau), 1),
             met=not is_below_weekly_minimum(total, daily, days, tau),
+            must_meet=key in must_meet,
         )
     return progress
 
@@ -586,6 +616,7 @@ def plan_meals(
     schedule_days = _schedule_days(schedule, days)
     goals, left_out = _micronutrient_goals(targets)
     tau = _tau(targets)
+    must_meet = _must_meet(targets, goals)
 
     try:
         request = PlanRequest(
@@ -600,6 +631,7 @@ def plan_meals(
             allergies=preferences.excluded_ingredients,
             micronutrient_goals=goals or None,
             micronutrient_weekly_min_fraction=tau,
+            micronutrient_must_meet=must_meet,
             planning_mode="deterministic",
         )
         user_profile, schedule_warnings = api._build_user_profile(request)
@@ -639,7 +671,7 @@ def plan_meals(
         summary=_summary(status, planned, days, failure),
         requested_targets=targets,
         days=planned,
-        weekly_micronutrients=_weekly_micronutrients(out, goals, days, tau),
+        weekly_micronutrients=_weekly_micronutrients(out, goals, days, tau, must_meet),
         warnings=list(
             dict.fromkeys(
                 w

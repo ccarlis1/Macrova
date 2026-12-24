@@ -36,7 +36,7 @@ Dataclasses, pydantic models (direct or via a repo base class), Enums and TypedD
 | `PlanInputs` | dataclass | `src/api/server.py` | recipes, recipe_pool, recipe_by_id, planning_profile, filter_log, nutrition_unresolved_log |
 | `PlanRecipeGap` | pydantic | `src/api/server.py` | per_meal_calories, per_meal_protein_g, per_meal_fat_g_max, per_meal_carbs_g, cook_time_cap_minutes, excluded_ingredients, nutrient_min_per_recipe, meal_types, slots |
 | `PlanReport` | pydantic | `src/api/server.py` | failures, failure_cause |
-| `PlanRequest` | pydantic | `src/api/server.py` | daily_calories, daily_protein_g, daily_fat_g_min, daily_fat_g_max, schedule_days, schedule, legacy_schedule, liked_foods, disliked_foods, allergies, days, ingredient_source +11 more |
+| `PlanRequest` | pydantic | `src/api/server.py` | daily_calories, daily_protein_g, daily_fat_g_min, daily_fat_g_max, schedule_days, schedule, legacy_schedule, liked_foods, disliked_foods, allergies, days, ingredient_source +12 more |
 | `PlanResponse` | pydantic | `src/api/server.py` | success, termination_code, days, daily_plans, warnings, report, goals, weekly_totals, plan_status, plan_status_message |
 | `PlanTagData` | dataclass | `src/api/server.py` | tags_by_id, canonical_slugs_by_id, hard_eligible_slugs_by_id |
 | `PlannedMeal` | pydantic | `src/api/server.py` | recipe_id, name, meal_type, meal_type_match, slot_index, source, batch_id, servings |
@@ -73,7 +73,7 @@ Dataclasses, pydantic models (direct or via a repo base class), Enums and TypedD
 | `MealSlot` | dataclass | `src/planning/phase0_models.py` | time, busyness_level, meal_type, required_tag_slugs, preferred_tag_slugs |
 | `PlanningBatchLock` | dataclass | `src/planning/phase0_models.py` | batch_id, recipe_id, day_index, slot_index, servings |
 | `PlanningRecipe` | dataclass | `src/planning/phase0_models.py` | id, name, ingredients, cooking_time_minutes, nutrition, primary_carb_contribution, primary_carb_source, canonical_tag_slugs, hard_eligible_tag_slugs |
-| `PlanningUserProfile` | dataclass | `src/planning/phase0_models.py` | daily_calories, daily_protein_g, daily_fat_g, daily_carbs_g, max_daily_calories, schedule, excluded_ingredients, liked_foods, demographic, upper_limits_overrides, pinned_assignments, micronutrient_targets +8 more |
+| `PlanningUserProfile` | dataclass | `src/planning/phase0_models.py` | daily_calories, daily_protein_g, daily_fat_g, daily_carbs_g, max_daily_calories, schedule, excluded_ingredients, liked_foods, demographic, upper_limits_overrides, pinned_assignments, micronutrient_targets +9 more |
 | `WeeklyTracker` | dataclass | `src/planning/phase0_models.py` | weekly_totals, days_completed, days_remaining, carryover_needs |
 | `Failure` | dataclass | `src/planning/phase10_reporting.py` | code, slot_id, date, details, fix_hint |
 | `MealPlanResult` | dataclass | `src/planning/phase10_reporting.py` | success, termination_code, failure_mode, plan, daily_trackers, weekly_tracker, warning, report, stats, plan_incomplete_reason |
@@ -105,7 +105,7 @@ Dataclasses, pydantic models (direct or via a repo base class), Enums and TypedD
 | `ProfilePin` | dataclass | `src/data_layer/models.py` | day_index, slot_index, recipe_id |
 | `Recipe` | dataclass | `src/data_layer/models.py` | id, name, ingredients, cooking_time_minutes, instructions, default_servings, tags, provenance |
 | `UpperLimits` | dataclass | `src/data_layer/models.py` | vitamin_a_ug, vitamin_c_mg, vitamin_d_iu, vitamin_e_mg, vitamin_k_ug, b1_thiamine_mg, b2_riboflavin_mg, b3_niacin_mg, b5_pantothenic_acid_mg, b6_pyridoxine_mg, b12_cobalamin_ug, folate_ug +13 more |
-| `UserProfile` | dataclass | `src/data_layer/models.py` | daily_calories, daily_protein_g, daily_fat_g, daily_carbs_g, schedule, liked_foods, disliked_foods, allergies, dietary_flags, max_daily_calories, daily_micronutrient_targets, micronutrient_weekly_min_fraction +3 more |
+| `UserProfile` | dataclass | `src/data_layer/models.py` | daily_calories, daily_protein_g, daily_fat_g, daily_carbs_g, schedule, liked_foods, disliked_foods, allergies, dietary_flags, max_daily_calories, daily_micronutrient_targets, micronutrient_weekly_min_fraction +4 more |
 | `ValidatedIngredient` | dataclass | `src/data_layer/models.py` | name, quantity, unit, normalized_quantity, normalized_unit, is_to_taste, canonical_name |
 | `ULViolation` | dataclass | `src/data_layer/upper_limits.py` | nutrient, actual, limit, excess |
 | `CacheEntry` | dataclass | `src/ingestion/ingredient_cache.py` | canonical_name, fdc_id, description, data_type, nutrition, provenance |
@@ -158,7 +158,7 @@ Dataclasses, pydantic models (direct or via a repo base class), Enums and TypedD
 | `MatchedIngredient` | pydantic | `src/mcp_server/models.py` | input, matched_to, source, grams |
 | `MealPrep` | pydantic | `src/mcp_server/models.py` | recipe_id, total_servings, assignments |
 | `MealPrepAssignment` | pydantic | `src/mcp_server/models.py` | day, meal, servings |
-| `NutrientProgress` | pydantic | `src/mcp_server/models.py` | total, target, minimum, met |
+| `NutrientProgress` | pydantic | `src/mcp_server/models.py` | total, target, minimum, met, must_meet |
 | `PerServing` | pydantic | `src/mcp_server/models.py` | calories, protein_g, fat_g, carbs_g, micronutrients |
 | `Pin` | pydantic | `src/mcp_server/models.py` | day, meal, recipe_id |
 | `PlanResult` | pydantic | `src/mcp_server/models.py` | status, summary, requested_targets, days, weekly_micronutrients, warnings, failure |
@@ -176,7 +176,7 @@ Dataclasses, pydantic models (direct or via a repo base class), Enums and TypedD
 | `ShorthandSchedule` | pydantic | `src/mcp_server/models.py` | meals_per_day, busyness |
 | `Tag` | pydantic | `src/mcp_server/models.py` | slug, type, description, can_require |
 | `TagList` | pydantic | `src/mcp_server/models.py` | tags |
-| `Targets` | pydantic | `src/mcp_server/models.py` | daily_calories, daily_protein_g, daily_fat_g_min, daily_fat_g_max, max_daily_calories, demographic, micronutrient_goals, micronutrient_weekly_min_fraction |
+| `Targets` | pydantic | `src/mcp_server/models.py` | daily_calories, daily_protein_g, daily_fat_g_min, daily_fat_g_max, max_daily_calories, demographic, micronutrient_goals, micronutrient_weekly_min_fraction, micronutrient_must_meet |
 | `UnmatchedIngredient` | pydantic | `src/mcp_server/models.py` | input, reason |
 | `Where` | pydantic | `src/mcp_server/models.py` | day, meal |
 | `Workout` | pydantic | `src/mcp_server/models.py` | after_meal, type, intensity |

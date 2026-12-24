@@ -6,13 +6,15 @@ Normative product rules and hard constraints for the meal planner. Referenced by
 
 ## Part 1 — Normative product rules
 
-### Weekly micronutrient minimum (τ)
+### Weekly micronutrient minimum (must-meet, τ)
 
+- **Goals are soft by default.** The planner aims for each tracked micronutrient's full goal and reports any shortfall, but a shortfall never rejects a plan.
+- **`U.micronutrient_must_meet`** lists the tracked micronutrients whose weekly minimum is a hard constraint. The rules below apply only to those.
 - **`U.micronutrient_weekly_min_fraction`** (τ) is a float in **(0, 1]**, with default **`1.0`** (strict mode).
-- **Strict mode (τ = 1.0):** For each tracked micronutrient `n`, plan completion requires  
+- **Strict mode (τ = 1.0):** For each must-meet micronutrient `n`, plan completion requires  
   `W.weekly_totals[n] ≥ daily_RDI(n) × D` — i.e. the full **prorated weekly RDI** over the planning horizon `D`.
 - **Relaxed mode (τ < 1.0):** The **hard minimum** for acceptance is  
-  `W.weekly_totals[n] ≥ τ × daily_RDI(n) × D` for every tracked `n`. This is a **documented product option**; implementations should surface transparency (e.g. warnings when achieved intake is below the full prorated RDI but still above the τ floor). See MEALPLAN Specification Section 6.6 and reporting notes for FM-4.
+  `W.weekly_totals[n] ≥ τ × daily_RDI(n) × D` for every must-meet `n`. This is a **documented product option**; implementations should surface transparency (e.g. warnings when achieved intake is below the full prorated RDI but still above the τ floor). See MEALPLAN Specification Section 6.6 and reporting notes for FM-4.
 - **Monotonicity:** Raising τ (e.g. from 0.9 to 1.0) can only shrink the set of acceptable plans; it never relaxes requirements.
 
 ### Upper limits (UL)

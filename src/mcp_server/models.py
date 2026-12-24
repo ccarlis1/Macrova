@@ -58,7 +58,7 @@ class Targets(_Input):
         description=(
             "Selects the default micronutrient goals (that demographic's recommended daily "
             "intakes, met as weekly totals, minus the few the bundled sample recipes can't meet; "
-            "the result's warnings name those) and the daily upper limits. A goal whose "
+            "the result's warnings name those) and the daily upper limits. A must-meet goal whose "
             "weekly fraction of the daily amount is above that nutrient's daily upper limit is "
             "rejected. Omit to skip the default goals and the upper limits."
         ),
@@ -78,8 +78,16 @@ class Targets(_Input):
         gt=0,
         le=1,
         description=(
-            "Optional fraction of each weekly micronutrient goal the plan must reach "
+            "Optional fraction of each must-meet weekly micronutrient goal the plan has to reach "
             "(0 < value ≤ 1). Omit for 1.0, the full goal."
+        ),
+    )
+    micronutrient_must_meet: List[str] = Field(
+        default_factory=list,
+        description=(
+            "Optional nutrients the plan must reach, keyed like \"iron_mg\"; each needs a goal "
+            "(its own or the demographic's default). The plan fails if one can't be met. Every "
+            "other goal is a target the planner aims for and reports on, never a reason to fail."
         ),
     )
 
@@ -189,11 +197,14 @@ class NutrientProgress(BaseModel):
     target: float = Field(description="The full goal over the plan: daily goal × days.")
     minimum: float = Field(
         description=(
-            "The floor the planner enforces: target × micronutrient_weekly_min_fraction "
-            "(equal to target at 1.0)."
+            "target × micronutrient_weekly_min_fraction (equal to target at 1.0). The planner "
+            "enforces it only when must_meet is true."
         )
     )
-    met: bool = Field(description="True when total reaches minimum (the planner's own floor).")
+    met: bool = Field(description="True when total reaches minimum.")
+    must_meet: bool = Field(
+        default=False, description="True when the plan had to reach minimum; false for a soft goal."
+    )
 
 
 class RecipeGap(BaseModel):

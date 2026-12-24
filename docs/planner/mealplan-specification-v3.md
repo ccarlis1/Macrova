@@ -34,9 +34,9 @@ Given a user profile U, a finite recipe pool R, and a planning horizon of D days
 
 3. Each day's micronutrient totals do not exceed any applicable Upper Tolerable Intake (UL).
 
-4. The aggregate of all micronutrients across the D planned days meets or exceeds the **prorated minimum micronutrient requirement** for each tracked micronutrient: **τ × daily_RDI × D**, where **τ = `U.micronutrient_weekly_min_fraction` ∈ (0, 1]** (default **1.0**; see Section 2.1 / 6.6). When τ = 1.0 this matches the legacy “full prorated RDI” requirement.
+4. The aggregate of all micronutrients across the D planned days meets or exceeds the **prorated minimum micronutrient requirement** for each **must-meet** micronutrient (`U.micronutrient_must_meet`, Section 2.1): **τ × daily_RDI × D**, where **τ = `U.micronutrient_weekly_min_fraction` ∈ (0, 1]** (default **1.0**; see Section 2.1 / 6.6). When τ = 1.0 this matches the legacy “full prorated RDI” requirement. Every other tracked micronutrient is a **soft goal**: a shortfall is reported and never makes a plan invalid.
 
-5. Among all valid plans, the plan selected is the one found first by the search strategy (Section 6), which uses a score-maximizing heuristic at every decision point.
+5. Among all valid plans, the plan selected is the one found first by the search strategy (Section 6), which uses a score-maximizing heuristic at every decision point, after the coverage pass (Section 6.8) when any tracked micronutrient is soft.
 
   
 
@@ -84,9 +84,11 @@ The algorithm is **deterministic**: identical inputs shall produce identical out
 
 | `batch_locks` | List[PlanningBatchLock] | Planner-facing meal-prep locks addressed by canonical `SlotAddress = (day_index, slot_index)`. Locks are normalized into effective pins before search and have precedence over explicit pins. |
 
-| `micronutrient_targets` | Dict[str, float] | Daily RDI targets for each tracked micronutrient, keyed by nutrient name. Only nutrients present in this dictionary participate in scoring, carryover tracking, and weekly validation. Nutrients the user does not wish to track (e.g., Vitamin D if obtained via supplementation) are simply omitted. |
+| `micronutrient_targets` | Dict[str, float] | Daily RDI targets for each tracked micronutrient, keyed by nutrient name. Only nutrients present in this dictionary participate in scoring, carryover tracking, and shortfall reporting. Nutrients the user does not wish to track (e.g., Vitamin D if obtained via supplementation) are simply omitted. |
 
-| `micronutrient_weekly_min_fraction` | float | **τ.** Minimum fraction of the prorated weekly RDI (`daily_RDI × D`) that must be met for each **tracked** micronutrient at plan completion. Must lie in **(0, 1]**; default **1.0**. Invalid values (τ ≤ 0 or τ > 1) shall be rejected at profile load. A **warning** should be logged if τ < 0.85 (product policy). |
+| `micronutrient_must_meet` | List[str] | Tracked micronutrients whose weekly floor is a hard constraint. Default empty: every goal is soft. Each entry shall have a target above 0 in `micronutrient_targets`; the API rejects one that doesn't, and the YAML loader skips it with a warning. |
+
+| `micronutrient_weekly_min_fraction` | float | **τ.** Minimum fraction of the prorated weekly RDI (`daily_RDI × D`) that must be met for each **must-meet** micronutrient at plan completion. Must lie in **(0, 1]**; default **1.0**. Invalid values (τ ≤ 0 or τ > 1) shall be rejected at profile load. A **warning** should be logged if τ < 0.85 (product policy). |
 
 | `activity_schedule` | Dict[str, str] | Activity entries (e.g., workout times) used to derive activity context per slot |
 
@@ -115,6 +117,10 @@ Reason codes include `NON_POSITIVE_CALORIES`, `NEGATIVE_PROTEIN`, `NEGATIVE_FAT_
   
 
 **Design note — `micronutrient_targets`:** This field replaces a prior `nutrient_exemptions` list. Rather than tracking all known micronutrients and exempting some, the system only tracks what the user explicitly targets. If a micronutrient is not relevant to the user's dietary goals (e.g., Vitamin D obtained from sun/supplementation), it is omitted from this dictionary and the algorithm has no awareness of it for scoring or validation purposes. UL enforcement (Section 4, HC-4) is independent — a nutrient may have a UL even if it is not in `micronutrient_targets`.
+
+  
+
+**Design note — `micronutrient_must_meet`:** Requiring every tracked nutrient made most requests with a full nutrient list fail, although a plan close to every goal existed. Goals are therefore soft unless the user marks them must-meet. Soft goals still drive scoring (Section 8.4) and the coverage pass (Section 6.8), and each shortfall is reported (Section 6.6). Macros, exclusions, pins and ULs are unaffected.
 
   
 
@@ -274,7 +280,7 @@ Within a recipe, the **primary carb source** is defined as the single scalable c
 
   
 
-- **Micronutrient RDI Reference:** Daily RDI targets per micronutrient, as defined by `U.micronutrient_targets`. The **full** prorated weekly goal line is `daily_RDI × D` (prorated to the planning horizon `D`). The **hard weekly minimum** used for acceptance, feasibility (FC-4), carryover, and FM-4 diagnostics is **τ × daily_RDI × D** with τ = `U.micronutrient_weekly_min_fraction` (default 1.0). Daily RDIs are based on maintenance calories (not deficit calories). (Source: nutrition-knowledge.md)
+- **Micronutrient RDI Reference:** Daily RDI targets per micronutrient, as defined by `U.micronutrient_targets`. The **full** prorated weekly goal line is `daily_RDI × D` (prorated to the planning horizon `D`). The **hard weekly minimum** used for acceptance, feasibility (FC-4), and FM-4 diagnostics applies to must-meet micronutrients only and is **τ × daily_RDI × D** with τ = `U.micronutrient_weekly_min_fraction` (default 1.0). Daily RDIs are based on maintenance calories (not deficit calories). (Source: nutrition-knowledge.md)
 
   
 
@@ -730,7 +736,7 @@ Evaluated at the start of each day d (d > 1), before assigning any slot for that
 
 
 
-For each tracked micronutrient n (i.e., `n ∈ U.micronutrient_targets`):
+For each must-meet micronutrient n (i.e., `n ∈ U.micronutrient_must_meet`):
 
 - Let `weekly_minimum_required(n) = τ × daily_RDI(n) × D` where τ = `U.micronutrient_weekly_min_fraction`
 
@@ -740,7 +746,7 @@ For each tracked micronutrient n (i.e., `n ∈ U.micronutrient_targets`):
 
 
 
-If `consumed(n) + max_remaining(n) < weekly_minimum_required(n)` for any tracked nutrient n: the deficit is **irrecoverable**. Trigger backtracking to the previous day (Section 9).
+If `consumed(n) + max_remaining(n) < weekly_minimum_required(n)` for any must-meet nutrient n: the deficit is **irrecoverable**. Trigger backtracking to the previous day (Section 9).
 
 
 
@@ -748,11 +754,11 @@ If `consumed(n) + max_remaining(n) < weekly_minimum_required(n)` for any tracked
 
 
 
-**Fallback (loose top-M bound):** When primary-carb downscaling is enabled, when day enumeration hits its node or solution cap, or when no micronutrients are tracked, the planner shall fall back to the legacy estimate: for a day with M slots, the sum of the M highest values of nutrient n across distinct recipes in R (ignoring calorie/macro/eligibility). Under the fallback, per-slot prefix pruning (below) is disabled.
+**Fallback (loose top-M bound):** When primary-carb downscaling is enabled, when day enumeration hits its node or solution cap, or when no micronutrients are must-meet, the planner shall fall back to the legacy estimate: for a day with M slots, the sum of the M highest values of nutrient n across distinct recipes in R (ignoring calorie/macro/eligibility). Under the fallback, per-slot prefix pruning (below) is disabled.
 
 
 
-**Per-slot bound check (tight mode only):** When the tight per-day table is available and D > 1 with tracked micronutrients, each candidate recipe r at decision `(d, s)` is rejected if, for any tracked n,
+**Per-slot bound check (tight mode only):** When the tight per-day table is available and D > 1 with must-meet micronutrients, each candidate recipe r at decision `(d, s)` is rejected if, for any must-meet n,
 
 
 
@@ -764,7 +770,7 @@ where `prefix` is the recipe sequence already assigned on day d for slots before
 
 
 
-A horizon-level structural check before search uses the same per-day maxima: if `Σ_d max_daily_achievable(n, d) < weekly_minimum_required(n)` for any tracked n, fail with FM-4 without searching.
+A horizon-level structural check before search uses the same per-day maxima: if `Σ_d max_daily_achievable(n, d) < weekly_minimum_required(n)` for any must-meet n, fail with FM-4 without searching.
 
   
 
@@ -926,7 +932,7 @@ When all D days have been fully assigned and individually validated, perform **w
 
   
 
-For each tracked micronutrient n (i.e., `n ∈ U.micronutrient_targets`):
+For each must-meet micronutrient n (i.e., `n ∈ U.micronutrient_must_meet`):
 
 - `W.weekly_totals[n] ≥ τ × daily_RDI(n) × D` where τ = `U.micronutrient_weekly_min_fraction`
 
@@ -940,7 +946,7 @@ The **full** prorated user goal line remains `daily_RDI × D`; the **minimum** e
 
   
 
-**Reporting (τ < 1.0):** When the plan **passes** weekly validation but, for any tracked `n`, `τ × daily_RDI(n) × D ≤ W.weekly_totals[n] < daily_RDI(n) × D`, the result should include a **soft deficit** warning (e.g. `micronutrient_soft_deficit`) listing `n`, achieved total, `min_req = τ × daily_RDI × D`, and `full_req = daily_RDI × D`.
+**Reporting:** When the plan **passes** weekly validation but, for any tracked `n`, `W.weekly_totals[n] < daily_RDI(n) × D`, the result shall include a **soft deficit** warning (`micronutrient_soft_deficit`) listing `n`, the achieved total, `full_req = daily_RDI × D`, `must_meet`, and `min_req`. `min_req` is `τ × daily_RDI × D` for a must-meet nutrient (listed only when τ < 1.0) and 0 for a soft one.
 
   
 
@@ -952,7 +958,7 @@ If weekly validation fails, trigger backtracking (Section 9, BT-3).
 
   
 
-If weekly validation passes, the algorithm terminates successfully (Section 10, TC-1).
+If weekly validation passes, the algorithm runs the coverage pass (Section 6.8) and terminates successfully (Section 10, TC-1).
 
   
 
@@ -1155,6 +1161,42 @@ The operator does not introduce additional backtracking triggers. It does not mo
 7. **Hard constraint compliance:** Scaled variants must independently satisfy all hard constraints (HC-1 through HC-9). The operator creates no exceptions.
 
 8. **Pinned assignment immunity:** Pinned meals shall not be scaled. The operator applies only to non-pinned decision points.
+
+  
+
+---
+
+  
+
+### 6.8 Coverage Pass (Soft Micronutrient Goals)
+
+  
+
+Because a soft goal never rejects a plan, search can stop at a plan that leaves gaps another valid plan would close. When the plan passes Section 6.6 and at least one tracked micronutrient is soft, the planner improves it once before returning it.
+
+  
+
+**Coverage** is the mean, over all tracked micronutrients (must-meet ones included), of `min(1, W.weekly_totals[n] / (daily_RDI(n) × D))`. τ does not apply.
+
+  
+
+**Procedure.** Repeat, at most `3 × D` times: among all replacements of one day's recipes by another valid combination for that day, take the one with the highest coverage. Stop when none raises coverage by at least 0.001. Ties keep the first in day order, then enumeration order. If a day has too many combinations to enumerate within the fixed node budget, only single-meal replacements are considered for it.
+
+  
+
+**A replacement shall not:**
+
+- break any hard constraint, including HC-8 against both neighbouring days, daily validation (Section 6.5) and must-meet floors (Section 6.6);
+
+- change a pinned or batch-locked slot;
+
+- lower that day's number of meal-type matches or preferred-tag matches;
+
+- lower the number of distinct recipes in the plan.
+
+  
+
+The pass is skipped when Primary Carb Downscaling is enabled, because it does not model scaled variants. It is a pure function of planner inputs with fixed iteration order.
 
   
 
@@ -1422,7 +1464,7 @@ Evaluates the fit between r's cooking time and the slot's busyness level.
 
 | BT-2 | Daily validation failure for day d | Day d completion (Section 6.5) |
 
-| BT-3 | Weekly validation failure: tracked weekly totals below **τ × prorated minimum** (Section 6.6) | Plan completion (Section 6.6) |
+| BT-3 | Weekly validation failure: must-meet weekly totals below **τ × prorated minimum** (Section 6.6) | Plan completion (Section 6.6) |
 
 | BT-4 | Weekly feasibility failure (FC-4) | Start of day d (d > 1) |
 
@@ -1556,7 +1598,7 @@ When the search ends without a plan and without hitting the attempt budget (TC-3
 
 2. **Day check.** For each day in order, ask whether any combination of eligible recipes (pinned slots fixed; free slots drawn from the step-1 HC-1/HC-3/required-tag lists) passes daily validation. The first day with no valid combination is attributed as follows: if the day has pins and the same day *without* those pins is feasible → **FM-3** (downstream pin conflict); otherwise → **FM-2**. FM-2 reports shall keep the closest-plan snapshot from search.
 
-3. **Across-days check.** When every day has at least one valid combination, search for a sequence of day assignments that satisfies HC-8. If no HC-8-valid sequence exists → **FM-1**, reported at day level (`slot_index` null, no `eligible_recipe_count`), since every slot has candidates. If an HC-8-valid sequence exists but tracked micronutrient floors (`τ × daily_RDI × D`, for `D > 1`) cannot be met → **FM-4**; the reported `achieved` totals come from an actual HC-8-valid sequence (the closest one found), not from per-day maxima, so at least one nutrient is listed as deficient. Otherwise a feasible plan exists that search missed; see the inconclusive fallback below.
+3. **Across-days check.** When every day has at least one valid combination, search for a sequence of day assignments that satisfies HC-8. If no HC-8-valid sequence exists → **FM-1**, reported at day level (`slot_index` null, no `eligible_recipe_count`), since every slot has candidates. If an HC-8-valid sequence exists but must-meet micronutrient floors (`τ × daily_RDI × D`, for `D > 1`) cannot be met → **FM-4**; the reported `achieved` totals come from an actual HC-8-valid sequence (the closest one found), not from per-day maxima, so at least one nutrient is listed as deficient. Otherwise a feasible plan exists that search missed; see the inconclusive fallback below.
 
 4. **Attempt budget.** Reaching the attempt/backtrack limit without a plan or a proof of infeasibility remains **FM-5** (TC-3). This step is detected during search and is not re-attributed by steps 2–3.
 
@@ -1688,11 +1730,11 @@ When the search ends without a plan and without hitting the attempt budget (TC-3
 
   
 
-**Condition:** Each individual day can be planned to pass daily validation, but the accumulated totals for one or more tracked micronutrients fall below **τ × prorated RDI** (`τ × daily_RDI × D`) after all D days — i.e. below the same floor used in Section 6.6 and FC-4.
+**Condition:** Each individual day can be planned to pass daily validation, but the accumulated totals for one or more must-meet micronutrients fall below **τ × prorated RDI** (`τ × daily_RDI × D`) after all D days — i.e. below the same floor used in Section 6.6 and FC-4.
 
   
 
-**Detection:** BT-3 (weekly validation failure) or FC-4 (weekly feasibility check at day boundary). After search exhausts, attribution step 3 reports FM-4 when every day is individually feasible and HC-8 admits a sequence, but tracked micronutrient floors cannot be met (`D > 1`).
+**Detection:** BT-3 (weekly validation failure) or FC-4 (weekly feasibility check at day boundary). After search exhausts, attribution step 3 reports FM-4 when every day is individually feasible and HC-8 admits a sequence, but must-meet micronutrient floors cannot be met (`D > 1`).
 
   
 
@@ -1762,7 +1804,11 @@ When the search ends without a plan and without hitting the attempt budget (TC-3
 
 | **Excluded ingredient** | An ingredient the user cannot or will not eat (allergen or strong dislike). |
 
-| **Tracked micronutrient** | A micronutrient present in `U.micronutrient_targets`; participates in scoring and validation. |
+| **Tracked micronutrient** | A micronutrient present in `U.micronutrient_targets`; participates in scoring and shortfall reporting. |
+
+| **Must-meet micronutrient** | A tracked micronutrient listed in `U.micronutrient_must_meet`; its weekly floor is a hard constraint. |
+
+| **Soft goal** | A tracked micronutrient that is not must-meet; a shortfall is reported and never rejects a plan. |
 
 | **Workout slot** | A meal slot whose `activity_context` includes `pre_workout` or `post_workout`. |
 

@@ -75,6 +75,7 @@ def _make_profile(
         daily_carbs_g=daily_carbs_g,
         max_daily_calories=max_daily_calories,
         micronutrient_targets=micronutrient_targets or {},
+        micronutrient_must_meet=list(micronutrient_targets or {}),  # these tests cover hard floors
         micronutrient_weekly_min_fraction=micronutrient_weekly_min_fraction,
     )
     if schedule is not None:
@@ -298,6 +299,7 @@ class TestFC4Precomputation:
     def test_trigger_when_irrecoverable(self):
         profile = _make_profile()
         profile.micronutrient_targets = {"vitamin_c_mg": 100.0}
+        profile.micronutrient_must_meet = ["vitamin_c_mg"]
         wt = WeeklyTracker(
             weekly_totals=NutritionProfile(0.0, 0.0, 0.0, 0.0, micronutrients=MicronutrientProfile(vitamin_c_mg=0.0)),
             days_remaining=2,
@@ -311,6 +313,7 @@ class TestFC4Precomputation:
     def test_no_trigger_when_recoverable(self):
         profile = _make_profile()
         profile.micronutrient_targets = {"vitamin_c_mg": 100.0}
+        profile.micronutrient_must_meet = ["vitamin_c_mg"]
         # At start of day 1, day 0 already contributed 60; remaining day can add 150.
         wt = WeeklyTracker(
             weekly_totals=NutritionProfile(
@@ -328,6 +331,7 @@ class TestFC4Precomputation:
         """Day-indexed suffix (not W.days_remaining) decides recoverability."""
         profile = _make_profile()
         profile.micronutrient_targets = {"vitamin_c_mg": 100.0}
+        profile.micronutrient_must_meet = ["vitamin_c_mg"]
         wt = WeeklyTracker(
             weekly_totals=NutritionProfile(0.0, 0.0, 0.0, 0.0, micronutrients=MicronutrientProfile(vitamin_c_mg=0.0)),
             days_remaining=2,  # stale days_remaining must not loosen the bound

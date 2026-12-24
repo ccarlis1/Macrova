@@ -133,6 +133,11 @@ def _deficit_high_tags(
     return out
 
 
+def preferred_slot_tag_matches(recipe: RecipeLike, slot: MealSlot) -> int:
+    """How many of the slot's own preferred tags the recipe carries."""
+    return len(_normalize_tag_set(getattr(slot, "preferred_tag_slugs", None)) & _recipe_tag_set(recipe))
+
+
 def preferred_match_count(
     recipe: RecipeLike,
     slot: MealSlot,

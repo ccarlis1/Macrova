@@ -68,6 +68,15 @@ Sprint 2 BE-17. On both `/plan` (`PlanRequest`) and `/plan-from-text` (`PlanFrom
 - **Failure code:** there is no UL-specific code. A UL prunes candidates during search (FC-3); when that leaves a day unable to meet its targets the plan fails like any other target miss, typically `FM-MACRO-INFEASIBLE` (`cause: macro_gap`).
 - The CLI reads the same value from the profile YAML's `demographic`, and `build_plan_request_from_profile` carries it. The API, CLI and MCP server all resolve ULs through `src/data_layer/upper_limits.py` (`upper_limits` / `upper_limits_for`).
 
+## Micronutrient goals: soft by default, `micronutrient_must_meet` (request)
+
+`PlanRequest.micronutrient_must_meet` is an optional list of `micronutrient_goals` keys whose weekly floor (τ × goal × days) is hard. Each needs a goal above 0; otherwise the request is 400 `INVALID_REQUEST`.
+
+- **Omitted or empty:** every goal is soft. The plan gets as close as it can and never fails with `FM-4`. **This changes omitted-field behavior on purpose:** before the field existed, every goal was a hard floor. A client that wants that sends all its goal keys here.
+- **Shortfalls** are in `warnings.micronutrient_soft_deficit[]`, one entry per tracked nutrient below its full goal: `nutrient`, `achieved`, `min_req` (0 when soft), `full_req`, `fraction_of_full`, `must_meet`.
+- **`/plan-from-text`** has no such field; goals read from the text are soft.
+- **MCP:** `targets.micronutrient_must_meet` works the same way, and each `weekly_micronutrients` entry carries `must_meet`.
+
 ## Default micronutrient goals: `GET /api/v1/micronutrient_defaults` (read-only)
 
 Sprint 2 BE-20. Query parameter `demographic` (required; `adult_male`, `adult_female`, `pregnancy`, `lactation`). Any other or missing value is 400 `INVALID_REQUEST` (`{"error": {"code", "message"}}`). Response `MicronutrientDefaultsResponse`:
@@ -77,7 +86,7 @@ Sprint 2 BE-20. Query parameter `demographic` (required; `adult_male`, `adult_fe
 - `left_out`: nutrient keys the default drops, in reference-table order (`default_micronutrient_left_out`).
 - `micronutrient_weekly_min_fraction`: the default τ (`DEFAULT_MICRONUTRIENT_WEEKLY_MIN_FRACTION`, 1.0).
 
-All four come from `src/data_layer/upper_limits.py`, the same default the MCP server applies for `targets.demographic`. The route does not change planning: `/plan` applies micronutrient floors only when the request sends `micronutrient_goals`, with or without `demographic`. A client that wants the default sends these goals itself.
+All four come from `src/data_layer/upper_limits.py`, the same default the MCP server applies for `targets.demographic`. The route does not change planning: `/plan` tracks micronutrients only when the request sends `micronutrient_goals`, with or without `demographic`. A client that wants the default sends these goals itself.
 
 ## Recipe sync: `default_servings`
 

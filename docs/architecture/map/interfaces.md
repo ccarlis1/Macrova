@@ -49,7 +49,7 @@ Shared schedule: `DaySchedule` is the canonical per-day shape (1-based `day_inde
 - `src/models/schedule.py::DaySchedule`: one day's meals and workouts.
 - `src/models/schedule.py::MealSlot`: busyness 1–4, optional `required_tag_slugs` and `preferred_tag_slugs`.
 - `src/models/schedule.py::WorkoutSlot`: `after_meal_index` gap, type, intensity.
-- `src/mcp_server/models.py::Targets`: calories, macros, demographic, micronutrient goals.
+- `src/mcp_server/models.py::Targets`: calories, macros, demographic, micronutrient goals and which of them are must-meet.
 - `src/mcp_server/models.py::Schedule`: shorthand or full per-day schedule.
 - `src/mcp_server/models.py::PlanResult`: the `structuredContent` of `macrova_plan_meals`.
 - `src/mcp_server/tools.py::InputError`: bad tool input, surfaced as `isError`.

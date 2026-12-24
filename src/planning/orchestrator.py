@@ -186,6 +186,8 @@ def build_plan_request_from_profile(
     }
     if getattr(profile, "daily_micronutrient_targets", None):
         payload["micronutrient_goals"] = dict(profile.daily_micronutrient_targets)
+    if getattr(profile, "micronutrient_must_meet", None):
+        payload["micronutrient_must_meet"] = list(profile.micronutrient_must_meet)
     if getattr(profile, "demographic", None):
         # Daily ULs travel with the request, so CLI and HTTP enforce the same ones (BE-17).
         payload["demographic"] = str(profile.demographic)

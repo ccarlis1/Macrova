@@ -201,6 +201,16 @@ class PlanRequest(BaseModel):
     ingredient_source: str = Field(default="local", pattern="^(local|api)$")
     micronutrient_goals: Optional[Dict[str, float]] = None
     micronutrient_weekly_min_fraction: float = Field(default=1.0, gt=0.0, le=1.0)
+    micronutrient_must_meet: List[str] = Field(
+        default_factory=list,
+        description=(
+            "Nutrient keys from micronutrient_goals (e.g. 'iron_mg') the plan must reach: the "
+            "total over the plan is at least goal × days × micronutrient_weekly_min_fraction, "
+            "or the plan fails with FM-4. Every other goal is soft: the planner aims for it and "
+            "reports a shortfall in warnings.micronutrient_soft_deficit, but never fails "
+            "because of it. Each key needs a goal above 0."
+        ),
+    )
     # HC-5 hard daily ceiling. May be below daily_calories; the planner reports FM-2.
     max_daily_calories: Optional[int] = Field(default=None, gt=0)
     # Daily upper limits (BE-17). Unset => no ULs (unchanged behavior).
@@ -231,6 +241,17 @@ class PlanRequest(BaseModel):
 
     # When set, restrict the in-memory recipe pool to this id subset (Planner parity).
     recipe_ids: Optional[List[str]] = None
+
+    @model_validator(mode="after")
+    def _must_meet_has_goals(self) -> "PlanRequest":
+        goals = self.micronutrient_goals or {}
+        missing = sorted({k for k in self.micronutrient_must_meet if goals.get(k, 0) <= 0})
+        if missing:
+            raise ValueError(
+                "micronutrient_must_meet needs a goal above 0 in micronutrient_goals for: "
+                + ", ".join(missing)
+            )
+        return self
 
     @model_validator(mode="before")
     @classmethod
@@ -438,7 +459,7 @@ class MicronutrientDefaultsResponse(BaseModel):
     micronutrient_weekly_min_fraction: float = Field(
         ...,
         description=(
-            "Default τ: the fraction of each weekly goal a plan must reach "
+            "Default τ: the fraction of each must-meet weekly goal a plan has to reach "
             "(PlanRequest.micronutrient_weekly_min_fraction)."
         ),
     )
@@ -1088,6 +1109,7 @@ def _build_user_profile(
         ),
         daily_micronutrient_targets=request.micronutrient_goals,
         micronutrient_weekly_min_fraction=request.micronutrient_weekly_min_fraction,
+        micronutrient_must_meet=list(request.micronutrient_must_meet) or None,
         max_daily_calories=request.max_daily_calories,
         schedule_days=schedule_days,
         pins=list(persisted_pins or []),

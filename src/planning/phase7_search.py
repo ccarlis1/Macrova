@@ -55,11 +55,14 @@ from src.planning.micronutrient_policy import (
     cumulative_minimum_total,
     is_below_weekly_minimum,
     sodium_weekly_advisory_max_mg,
+    must_meet_targets,
     tau_from_profile,
 )
+from src.planning.coverage_swaps import improve_soft_coverage
 from src.planning.failure_attribution import (
     Attribution,
     DAILY_TOLERANCE,
+    _tracker_from_combo,
     diagnose_exhausted_search,
     daily_validation as _daily_validation,
     weekly_tracker_from_best_micro,
@@ -488,9 +491,7 @@ def _weekly_validation(
             total_sodium = micro.get("sodium_mg", 0.0)
             if total_sodium > sodium_weekly_advisory_max_mg(daily_rdi, D):
                 sodium_adv = "Weekly sodium exceeds 200% of prorated RDI."
-    for n, daily_rdi in tracked.items():
-        if daily_rdi <= 0:
-            continue
+    for n, daily_rdi in must_meet_targets(profile).items():
         consumed = micro.get(n, 0.0)
         if is_below_weekly_minimum(consumed, daily_rdi, D, tau):
             return False, f"weekly_deficit:{n}", sodium_adv
@@ -802,7 +803,7 @@ def _attributed_exhaustion_result(
         return _attach_diagnosis(result, attribution, search_exit)
 
     if code == "FM-4":
-        nut_keys = list(profile.micronutrient_targets.keys())
+        nut_keys = list(must_meet_targets(profile))
         weekly = weekly_tracker_from_best_micro(
             profile, D, attribution.details.get("best_micro"), nut_keys
         )
@@ -1217,7 +1218,7 @@ def run_meal_plan_search(
                     ),
                 )
                 ordered_ids = [(rid, vi) for rid, vi, _rv, _sc in ordered_triples]
-                if floor_bounds.tight and D > 1 and profile.micronutrient_targets:
+                if floor_bounds.tight and D > 1 and must_meet_targets(profile):
                     today_prefix = _today_recipe_prefix(assignments, day_index, slot_index)
                     weekly_consumed = micronutrient_profile_to_dict(
                         getattr(weekly_tracker.weekly_totals, "micronutrients", None)
@@ -1504,6 +1505,13 @@ def run_meal_plan_search(
                     else None
                 )
                 term = "TC-4" if D == 1 else "TC-1"
+                swapped = improve_soft_coverage(
+                    assignments, profile, recipe_pool, schedule, D, resolved_ul
+                )
+                if swapped is not None:
+                    assignments, daily_trackers, weekly_tracker = _state_for_plan(
+                        swapped, assignments, recipe_by_id, schedule, profile, D
+                    )
                 return result_from_success(
                     list(assignments),
                     dict(daily_trackers),
@@ -1577,6 +1585,30 @@ def run_meal_plan_search(
         initial_daily_trackers=initial.daily_trackers,
         max_daily_achievable=max_daily_achievable,
     )
+
+
+def _state_for_plan(
+    plan: List[Tuple[str, ...]],
+    assignments: List[Assignment],
+    recipe_by_id: Dict[str, PlanningRecipe],
+    schedule: List[List[MealSlot]],
+    profile: PlanningUserProfile,
+    D: int,
+) -> Tuple[List[Assignment], Dict[int, DailyTracker], WeeklyTracker]:
+    """Rebuild assignments and trackers for a complete plan, keeping assignment order."""
+    updated = [a._replace(recipe_id=plan[a.day_index][a.slot_index]) for a in assignments]
+    daily = {
+        d: _tracker_from_combo(recipe_by_id, plan[d], schedule, d, profile) for d in range(D)
+    }
+    weekly = WeeklyTracker(
+        weekly_totals=NutritionProfile(0.0, 0.0, 0.0, 0.0),
+        days_completed=0,
+        days_remaining=D,
+        carryover_needs={},
+    )
+    for d in range(D):
+        _update_weekly_after_day(daily, weekly, d, schedule, profile, D)
+    return updated, daily, weekly
 
 
 def _copy_tracker(t: DailyTracker) -> DailyTracker:

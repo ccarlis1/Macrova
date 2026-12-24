@@ -20,7 +20,7 @@ from src.planning.phase0_models import (
     WeeklyTracker,
     micronutrient_profile_to_dict,
 )
-from src.planning.micronutrient_policy import tau_from_profile, weekly_minimum_total
+from src.planning.micronutrient_policy import must_meet_targets, tau_from_profile, weekly_minimum_total
 
 # Section 6.5: ±10% daily tolerance for calories, protein, carbs
 DAILY_TOLERANCE_FRACTION = 0.10
@@ -222,7 +222,7 @@ def precompute_micro_floor_bounds(
     top-M sum when primary-carb downscaling is on, when no nutrients are tracked,
     or when enumeration hits its node/solution cap.
     """
-    tracked = dict(profile.micronutrient_targets or {})
+    tracked = must_meet_targets(profile)
     nutrient_names = list(tracked.keys())
     slot_counts: Set[int] = {len(schedule[d]) for d in range(D)} if D > 0 else set()
 
@@ -479,14 +479,14 @@ def check_structural_feasibility(
     D: int,
     floor_bounds: MicroFloorBounds | Dict[str, Dict[int, float]],
 ) -> bool:
-    """Return False if horizon is structurally impossible for any tracked micronutrient.
+    """Return False if horizon is structurally impossible for any must-meet micronutrient.
 
-    For each tracked nutrient n: if suffix_max[0][n] (sum of per-day maxima) is below
+    For each must-meet nutrient n: if suffix_max[0][n] (sum of per-day maxima) is below
     τ × daily_rdi × D, the plan cannot meet the weekly micronutrient floor (FM-4 pre-fail).
 
     ``floor_bounds`` may be a MicroFloorBounds or a legacy slot-count MDA dict.
     """
-    tracked = profile.micronutrient_targets
+    tracked = must_meet_targets(profile)
     if not tracked:
         return True
     if isinstance(floor_bounds, dict):
@@ -525,7 +525,7 @@ def check_fc4_cross_day_rdi(
     w = state.weekly_tracker
     if w.days_remaining <= 0:
         return True
-    tracked = user_profile.micronutrient_targets
+    tracked = must_meet_targets(user_profile)
     if not tracked:
         return True
     if day_index >= len(state.schedule):
@@ -559,10 +559,10 @@ def candidate_passes_micro_floor(
 ) -> bool:
     """Per-slot soundness check: prefix completion + remaining days can still hit floors.
 
-    Only meaningful when ``floor_bounds.tight`` and D > 1 with tracked micronutrients.
+    Only meaningful when ``floor_bounds.tight`` and D > 1 with must-meet micronutrients.
     A missing prefix key means no valid day completes that prefix — reject.
     """
-    tracked = profile.micronutrient_targets
+    tracked = must_meet_targets(profile)
     if not tracked or not floor_bounds.tight or D <= 1:
         return True
     if day_index < 0 or day_index >= len(floor_bounds.prefix_max):

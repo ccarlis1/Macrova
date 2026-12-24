@@ -625,7 +625,7 @@
             "type": "object"
           },
           "micronutrient_weekly_min_fraction": {
-            "description": "Default \u03c4: the fraction of each weekly goal a plan must reach (PlanRequest.micronutrient_weekly_min_fraction).",
+            "description": "Default \u03c4: the fraction of each must-meet weekly goal a plan has to reach (PlanRequest.micronutrient_weekly_min_fraction).",
             "title": "Micronutrient Weekly Min Fraction",
             "type": "number"
           }
@@ -1233,6 +1233,14 @@
               }
             ],
             "title": "Micronutrient Goals"
+          },
+          "micronutrient_must_meet": {
+            "description": "Nutrient keys from micronutrient_goals (e.g. 'iron_mg') the plan must reach: the total over the plan is at least goal \u00d7 days \u00d7 micronutrient_weekly_min_fraction, or the plan fails with FM-4. Every other goal is soft: the planner aims for it and reports a shortfall in warnings.micronutrient_soft_deficit, but never fails because of it. Each key needs a goal above 0.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Micronutrient Must Meet",
+            "type": "array"
           },
           "micronutrient_weekly_min_fraction": {
             "default": 1.0,

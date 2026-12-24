@@ -1,5 +1,10 @@
 """Canonical τ-scaled weekly micronutrient minimums (prorated RDI × horizon).
 
+A floor is hard only for nutrients in ``micronutrient_must_meet``. Every other tracked
+nutrient is soft: it steers scoring and the coverage pass, and a shortfall is reported
+but never rejects a plan. Enforcement must read ``must_meet_targets``, not
+``micronutrient_targets``.
+
 Planning phases must use these helpers for any comparison against the weekly or
 cumulative micronutrient *floor* instead of inlining ``daily_rdi * D`` or
 ``tau * daily_rdi * D``. Upper-limit (UL) validation must not depend on this
@@ -10,7 +15,7 @@ See docs/planner/mealplan-specification-v3.md (micronutrient_weekly_min_fraction
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Dict
 
 # Tolerance for floating-point boundaries (matches legacy phase7 normalization).
 MICRONUTRIENT_EPSILON = 1e-9
@@ -44,6 +49,13 @@ def is_below_weekly_minimum(
 ) -> bool:
     """True if consumed is strictly below the τ-weekly minimum beyond FP tolerance."""
     return consumed < weekly_minimum_total(daily_rdi, D, tau) - MICRONUTRIENT_EPSILON
+
+
+def must_meet_targets(profile: Any) -> Dict[str, float]:
+    """Daily targets whose weekly floor is hard, sorted by nutrient name."""
+    targets = getattr(profile, "micronutrient_targets", None) or {}
+    chosen = set(getattr(profile, "micronutrient_must_meet", None) or ())
+    return {n: rdi for n, rdi in sorted(targets.items()) if n in chosen and rdi > 0}
 
 
 def tau_from_profile(profile: Any) -> float:

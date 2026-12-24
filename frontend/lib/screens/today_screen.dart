@@ -16,6 +16,7 @@ import '../widgets/empty_state.dart';
 import '../widgets/failure_view_model.dart';
 import '../widgets/meal_card.dart';
 import '../widgets/meal_detail_sheet.dart';
+import '../widgets/plan_advisories_card.dart';
 import '../widgets/recipe_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/stat_card.dart';
@@ -155,12 +156,13 @@ class TodayScreen extends StatelessWidget {
                         syncWarningsCard(mealPlan),
                       ],
                       const SizedBox(height: MacrovaSpacing.sectionTop),
-                    ] else if (mealPlan.warnings.isNotEmpty) ...[
+                    ] else if (mealPlan.hasAdvisories) ...[
                       const SectionHeader(title: 'Advisories'),
-                      AdvisoryCard(
-                        variant: AdvisoryVariant.warn,
-                        title: 'Plan generated with advisories',
-                        description: mealPlan.warnings.join('\n'),
+                      planAdvisoriesCard(
+                        mealPlan,
+                        onOpenPlanTotals: () => context
+                            .findAncestorStateOfType<AppShellState>()
+                            ?.openPlanTotals(),
                       ),
                       const SizedBox(height: MacrovaSpacing.sectionTop),
                     ],

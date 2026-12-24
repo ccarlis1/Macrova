@@ -31,6 +31,9 @@ class AppShell extends StatefulWidget {
 
 class AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+
+  /// Bumped to ask Meal Plan View to scroll to Plan totals.
+  final _planTotalsRequests = ValueNotifier<int>(0);
   IngredientProvider? _ingredientProvider;
   void _onIngredientsChanged() {
     if (!mounted || _ingredientProvider == null) return;
@@ -57,11 +60,18 @@ class AppShellState extends State<AppShell> {
   @override
   void dispose() {
     _ingredientProvider?.removeListener(_onIngredientsChanged);
+    _planTotalsRequests.dispose();
     super.dispose();
   }
 
   void navigateTo(int index) {
     setState(() => _selectedIndex = index);
+  }
+
+  /// Shows Meal Plan View at its Plan totals.
+  void openPlanTotals() {
+    navigateTo(6);
+    _planTotalsRequests.value++;
   }
 
   void _onDestinationSelected(int index) {
@@ -82,7 +92,7 @@ class AppShellState extends State<AppShell> {
         const RecipeBuilderScreen(),
         const RecipeLibraryScreen(),
         const PlannerConfigScreen(),
-        const MealPlanViewScreen(),
+        MealPlanViewScreen(planTotalsRequests: _planTotalsRequests),
         ListenableBuilder(
           listenable: context.read<LlmConfigProvider>(),
           builder: (context, _) {

@@ -14,12 +14,16 @@ import '../widgets/meal_detail_sheet.dart';
 import '../widgets/meal_plan_calendar.dart';
 import '../widgets/meal_prep_tray.dart';
 import '../widgets/micronutrient_bar.dart';
+import '../widgets/plan_advisories_card.dart';
 import '../widgets/section_header.dart';
 import '../widgets/segmented_control.dart';
 import '../widgets/stat_card.dart';
 
 class MealPlanViewScreen extends StatefulWidget {
-  const MealPlanViewScreen({super.key});
+  const MealPlanViewScreen({super.key, this.planTotalsRequests});
+
+  /// Each change asks the screen to show its Plan totals.
+  final Listenable? planTotalsRequests;
 
   @override
   State<MealPlanViewScreen> createState() => _MealPlanViewScreenState();
@@ -27,10 +31,28 @@ class MealPlanViewScreen extends StatefulWidget {
 
 class _MealPlanViewScreenState extends State<MealPlanViewScreen> {
   bool _showCalendar = false;
+  final _totalsKey = GlobalKey();
+  final _microsKey = GlobalKey();
+
+  /// Scrolls to the nutrient totals, leaving the calendar view if it is on.
+  void _showPlanTotals() {
+    setState(() => _showCalendar = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _microsKey.currentContext ?? _totalsKey.currentContext;
+      if (target != null) Scrollable.ensureVisible(target);
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.planTotalsRequests?.removeListener(_showPlanTotals);
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    widget.planTotalsRequests?.addListener(_showPlanTotals);
     // Batches and pins are server-owned: fetch the active batches for the
     // tray and the pins for the meal cards' pin badges.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -152,13 +174,12 @@ class _MealPlanViewScreenState extends State<MealPlanViewScreen> {
                   const SizedBox(height: MacrovaSpacing.md),
                   syncWarningsCard(mealPlan),
                 ],
-              ] else if (mealPlan.warnings.isNotEmpty) ...[
+              ] else if (mealPlan.hasAdvisories) ...[
                 const SizedBox(height: MacrovaSpacing.sectionTop),
                 const SectionHeader(title: 'Advisories'),
-                AdvisoryCard(
-                  variant: AdvisoryVariant.warn,
-                  title: 'Plan generated with advisories',
-                  description: mealPlan.warnings.join('\n'),
+                planAdvisoriesCard(
+                  mealPlan,
+                  onOpenPlanTotals: _showPlanTotals,
                 ),
               ],
             ],
@@ -176,6 +197,7 @@ class _MealPlanViewScreenState extends State<MealPlanViewScreen> {
   ) {
     final title = planDays > 1 ? 'Plan totals' : 'Daily totals';
     return Column(
+      key: _totalsKey,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(title: title),
@@ -244,6 +266,7 @@ class _MealPlanViewScreenState extends State<MealPlanViewScreen> {
     }
 
     return Column(
+      key: _microsKey,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(

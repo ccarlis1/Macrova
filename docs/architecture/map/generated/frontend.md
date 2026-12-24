@@ -46,7 +46,7 @@ Area `frontend` · prefixes: `frontend/lib/` · hand doc: `docs/architecture/map
   - imported by: models/models.dart, screens/ingredient_hub_screen.dart, screens/meal_plan_view_screen.dart, screens/profile_screen.dart, widgets/failure_view_model.dart, widgets/nutrition_totals_panel.dart
 - **`frontend/lib/models/models.dart`** — DaySchedule [Model], Meal [Model], MealPlan [Model], MealPlanDay [Model], MealSlot [Model], NutritionGoals [Model], NutritionProfile [Model], PlanFailure [Model], PlanFailureCause [Model], PlanRecipeGap [Model], PlanRequest [Model], RecipeSummary [Model], WorkoutSlot [Model]
   - imports: models/micronutrient_metadata.dart, models/user_profile.dart
-  - imported by: 11 files
+  - imported by: 12 files
 - **`frontend/lib/models/nutrition_summary.dart`** — NutritionSummary [Model]
   - imports: —
   - imported by: screens/recipe_builder_screen.dart, services/api_service.dart
@@ -93,7 +93,7 @@ Area `frontend` · prefixes: `frontend/lib/` · hand doc: `docs/architecture/map
   - imports: features/agent/agent_api.dart, features/agent/llm_config_provider.dart, models/ingredient.dart, models/ingredient_search.dart, models/micronutrient_metadata.dart, providers/ingredient_provider.dart, providers/profile_provider.dart, services/api_service.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/confidence_chip.dart, widgets/empty_state.dart, widgets/ingredient_card.dart, widgets/macro_display.dart, widgets/macrova_chip.dart, widgets/micronutrient_bar.dart, widgets/section_header.dart
   - imported by: widgets/app_shell.dart
 - **`frontend/lib/screens/meal_plan_view_screen.dart`** — MealPlanViewScreen [Screen]
-  - imports: models/micronutrient_metadata.dart, models/models.dart, models/user_profile.dart, providers/meal_plan_provider.dart, providers/profile_provider.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/failure_view_model.dart, widgets/meal_card.dart, widgets/meal_detail_sheet.dart, widgets/meal_plan_calendar.dart, widgets/meal_prep_tray.dart, widgets/micronutrient_bar.dart, widgets/section_header.dart, widgets/segmented_control.dart, widgets/stat_card.dart
+  - imports: models/micronutrient_metadata.dart, models/models.dart, models/user_profile.dart, providers/meal_plan_provider.dart, providers/profile_provider.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/failure_view_model.dart, widgets/meal_card.dart, widgets/meal_detail_sheet.dart, widgets/meal_plan_calendar.dart, widgets/meal_prep_tray.dart, widgets/micronutrient_bar.dart, widgets/plan_advisories_card.dart, widgets/section_header.dart, widgets/segmented_control.dart, widgets/stat_card.dart
   - imported by: screens/today_screen.dart, widgets/app_shell.dart
 - **`frontend/lib/screens/planner_config_screen.dart`** — PlannerConfigScreen [Screen]
   - imports: features/agent/llm_config_provider.dart, models/models.dart, models/recipe.dart, providers/meal_plan_provider.dart, providers/profile_provider.dart, providers/recipe_provider.dart, services/api_service.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/app_shell.dart, widgets/macro_display.dart, widgets/macrova_chip.dart, widgets/planner/pinned_meals_section.dart, widgets/planner/tag_pool_filter_section.dart, widgets/section_header.dart, widgets/segmented_control.dart, widgets/stat_card.dart, widgets/sticky_cta.dart
@@ -111,7 +111,7 @@ Area `frontend` · prefixes: `frontend/lib/` · hand doc: `docs/architecture/map
   - imports: models/recipe.dart, providers/recipe_builder_coordinator.dart, providers/recipe_provider.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/app_shell.dart, widgets/empty_state.dart, widgets/recipe_card.dart, widgets/section_header.dart, widgets/starter_pack_sheet.dart
   - imported by: widgets/app_shell.dart
 - **`frontend/lib/screens/today_screen.dart`** — TodayScreen [Screen]
-  - imports: features/agent/llm_config_provider.dart, models/models.dart, models/recipe.dart, models/user_profile.dart, providers/meal_plan_provider.dart, providers/profile_provider.dart, providers/recipe_provider.dart, screens/meal_plan_view_screen.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/app_shell.dart, widgets/empty_state.dart, widgets/failure_view_model.dart, widgets/meal_card.dart, widgets/meal_detail_sheet.dart, widgets/recipe_card.dart, widgets/section_header.dart, widgets/starter_pack_sheet.dart, widgets/stat_card.dart, widgets/sticky_cta.dart
+  - imports: features/agent/llm_config_provider.dart, models/models.dart, models/recipe.dart, models/user_profile.dart, providers/meal_plan_provider.dart, providers/profile_provider.dart, providers/recipe_provider.dart, screens/meal_plan_view_screen.dart, theme/tokens.dart, widgets/advisory_card.dart, widgets/app_shell.dart, widgets/empty_state.dart, widgets/failure_view_model.dart, widgets/meal_card.dart, widgets/meal_detail_sheet.dart, widgets/plan_advisories_card.dart, widgets/recipe_card.dart, widgets/section_header.dart, widgets/starter_pack_sheet.dart, widgets/stat_card.dart, widgets/sticky_cta.dart
   - imported by: widgets/app_shell.dart
 
 ## `frontend/lib/services/`
@@ -136,7 +136,7 @@ Area `frontend` · prefixes: `frontend/lib/` · hand doc: `docs/architecture/map
 
 - **`frontend/lib/widgets/advisory_card.dart`** — AdvisoryCard [Widget], AdvisoryVariant [Enum]
   - imports: theme/tokens.dart
-  - imported by: 9 files
+  - imported by: 10 files
 - **`frontend/lib/widgets/app_shell.dart`** — AppShell [Widget], AppShellState [Widget]
   - imports: features/agent/agent_pane_screen.dart, features/agent/agent_setup_screen.dart, features/agent/llm_config_provider.dart, providers/ingredient_provider.dart, providers/recipe_builder_coordinator.dart, providers/recipe_provider.dart, screens/ingredient_hub_screen.dart, screens/meal_plan_view_screen.dart, screens/planner_config_screen.dart, screens/profile_screen.dart, screens/recipe_builder_screen.dart, screens/recipe_library_screen.dart, screens/today_screen.dart, theme/tokens.dart, widgets/sidebar_nav.dart
   - imported by: features/agent/agent_pane_screen.dart, main.dart, screens/planner_config_screen.dart, screens/recipe_library_screen.dart, screens/today_screen.dart, widgets/failure_view_model.dart
@@ -191,6 +191,9 @@ Area `frontend` · prefixes: `frontend/lib/` · hand doc: `docs/architecture/map
 - **`frontend/lib/widgets/nutrition_totals_panel.dart`** — NutritionTotalsPanel [Widget]
   - imports: models/micronutrient_metadata.dart, theme/tokens.dart, widgets/macro_display.dart, widgets/micronutrient_bar.dart
   - imported by: screens/recipe_builder_screen.dart
+- **`frontend/lib/widgets/plan_advisories_card.dart`** — —
+  - imports: models/models.dart, widgets/advisory_card.dart
+  - imported by: screens/meal_plan_view_screen.dart, screens/today_screen.dart
 - **`frontend/lib/widgets/recipe_card.dart`** — RecipeCard [Widget], RecipeCardVariant [Enum]
   - imports: models/recipe.dart, theme/tokens.dart, widgets/macro_display.dart
   - imported by: screens/recipe_library_screen.dart, screens/today_screen.dart

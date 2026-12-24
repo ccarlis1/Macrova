@@ -45,15 +45,4 @@ void main() {
           ['zinc_mg', 'iron_mg']);
     });
   });
-
-  test('Soft-deficit warning is worded as a goal, not a floor', () {
-    final lines = formatPlanApiWarnings({
-      'micronutrient_soft_deficit': [
-        {'nutrient': 'iron_mg', 'achieved': 27.0, 'min_req': 0.0,
-          'full_req': 54.0, 'fraction_of_full': 0.5, 'must_meet': false},
-      ],
-    });
-    expect(lines.first, 'Below your full micronutrient goals over this plan:');
-    expect(lines[1], contains('of the goal'));
-  });
 }

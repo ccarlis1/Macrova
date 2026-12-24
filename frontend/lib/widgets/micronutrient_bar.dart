@@ -78,7 +78,9 @@ class _MicroRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<MacrovaTokens>() ?? MacrovaTokens.light;
     final pct = target > 0 ? (value / target).clamp(0.0, 1.5) : 0.0;
-    final displayPct = (pct * 100).round();
+    // Rounded down, so a short goal never reads as reached. The epsilon keeps
+    // float error from turning 29% into 28%.
+    final displayPct = (pct * 100 + 1e-6).floor();
     final barColor = _barColor(tokens, pct, isLimit);
 
     return Padding(

@@ -12,7 +12,7 @@ Mechanical facts derived from source; the hand-written docs in `docs/architectur
 | data | `src/data_layer/`, `src/nutrition/`, `src/ingestion/`, `src/providers/` | 25 | [data.md](data.md) | `docs/architecture/map/data.md` |
 | llm | `src/llm/`, `src/config/` | 21 | [llm.md](llm.md) | `docs/architecture/map/llm.md` |
 | interfaces | `src/cli.py`, `plan_meals.py`, `src/mcp_server/`, `src/models/`, `src/output/`, `src/__version__.py` | 15 | [interfaces.md](interfaces.md) | `docs/architecture/map/interfaces.md` |
-| frontend | `frontend/lib/` | 64 | [frontend.md](frontend.md) | `docs/architecture/map/frontend.md` |
+| frontend | `frontend/lib/` | 65 | [frontend.md](frontend.md) | `docs/architecture/map/frontend.md` |
 | tooling | `evaluation/`, `scripts/`, `.claude/hooks/`, `tests/` | 195 | [tooling.md](tooling.md) | `docs/architecture/map/tooling.md` |
 
 Counts: `.py` files (`.dart` for frontend; tooling also counts evaluation `.md`).

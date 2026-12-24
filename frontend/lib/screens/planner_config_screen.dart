@@ -376,7 +376,8 @@ class PlannerConfigScreen extends StatelessWidget {
       days: planProvider.days,
       ingredientSource: planProvider.ingredientSource,
       micronutrientGoals: profile.micronutrientGoals.toPlanMicronutrientGoals(),
-      micronutrientWeeklyMinFraction: profile.micronutrientWeeklyMinFraction,
+      // micronutrientWeeklyMinFraction stays at its default, 1.0: there is
+      // no setting for it, so a value saved by an older build is not sent.
       micronutrientMustMeet: profile.planMicronutrientMustMeet,
       maxDailyCalories: profile.maxDailyCalories,
       planningMode: planProvider.planningMode,

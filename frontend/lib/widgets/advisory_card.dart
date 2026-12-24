@@ -9,11 +9,17 @@ class AdvisoryCard extends StatelessWidget {
   final String title;
   final String description;
 
+  /// Optional tappable line under the description.
+  final String? linkText;
+  final VoidCallback? onLinkTap;
+
   const AdvisoryCard({
     super.key,
     required this.variant,
     required this.title,
     required this.description,
+    this.linkText,
+    this.onLinkTap,
   });
 
   @override
@@ -56,10 +62,25 @@ class AdvisoryCard extends StatelessWidget {
                         .copyWith(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    description,
-                    style: MacrovaTypography.caption(tokens.inkTertiary),
-                  ),
+                  if (description.isNotEmpty)
+                    Text(
+                      description,
+                      style: MacrovaTypography.caption(tokens.inkTertiary),
+                    ),
+                  if (linkText != null)
+                    InkWell(
+                      onTap: onLinkTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: MacrovaSpacing.xs),
+                        child: Text(
+                          linkText!,
+                          style: MacrovaTypography.caption(tokens.inkPrimary)
+                              .copyWith(
+                                  decoration: TextDecoration.underline),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

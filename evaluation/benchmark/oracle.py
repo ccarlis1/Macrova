@@ -12,7 +12,8 @@ Semantics (docs/planner/mealplan-specification-v3.md):
   HC-6 pins; batch locks > pins; HC-8 consecutive-day non-workout repetition;
   HC-9 required tags on hard-eligible tags only (pinned/locked slots exempt).
 - Daily windows: kcal/protein/carbs within +-10%, fat within [min, max].
-- Horizon micronutrient floor: total >= tau * RDI * D for each tracked nutrient.
+- Horizon micronutrient floor: total >= tau * RDI * D for each must-meet nutrient.
+  Other tracked nutrients are soft (spec 6.6) and never make a scenario infeasible.
 - ULs are NOT checked (not wired into plan_meals today; reconciliation B1/3.4).
 
 The oracle is exhaustive (with explicit node caps). It reports how many valid
@@ -53,6 +54,22 @@ def dietary_flag_exclusions(flags) -> List[str]:
         c = classes[FLAG_CLASSES[key]]
         out.update(x.strip().lower() for x in c["terms"] + c["members"])
     return sorted(out)
+
+
+def must_meet_nutrients(profile: dict) -> List[str]:
+    """Tracked nutrients whose floor is hard, in target order.
+
+    A profile without ``micronutrient_must_meet`` means every tracked nutrient is
+    must-meet: the v1 scenarios were authored when all floors were hard.
+    """
+    targets = profile.get("micronutrient_targets") or {}
+    chosen = profile.get("micronutrient_must_meet")
+    return [n for n in targets if chosen is None or n in chosen]
+
+
+def must_meet_targets(profile: dict) -> Dict[str, float]:
+    targets = profile.get("micronutrient_targets") or {}
+    return {n: targets[n] for n in must_meet_nutrients(profile)}
 
 
 def carbs_target(p: dict) -> float:
@@ -353,7 +370,7 @@ class Oracle:
             return out
 
         # ---- 4. multi-day search: HC-8 + horizon micronutrient floors ----
-        tracked = dict(prof.get("micronutrient_targets") or {})
+        tracked = must_meet_targets(prof)
         tau = float(prof.get("micronutrient_weekly_min_fraction", 1.0))
         found, nodes, inconclusive, best_micro = self._multiday(days, day_results, wslots, tracked, tau, lock_slots)
         out["details"]["multiday_nodes"] = nodes

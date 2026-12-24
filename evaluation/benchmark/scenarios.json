@@ -1,7 +1,7 @@
 {
   "benchmark": "macrova-planning-v1",
   "spec": "docs/planner/mealplan-specification-v3.md",
-  "scenario_count": 153,
+  "scenario_count": 165,
   "scenarios": [
     {
       "id": "MB-001",
@@ -30723,6 +30723,3146 @@
           "outcome": "failure",
           "primary_failure_code": "FM-3",
           "note": "outcome if exclusions matched the user's intent (allergen class), not exact names"
+        }
+      }
+    },
+    {
+      "id": "MB-154",
+      "title": "Fiber 60 g as a goal, not a limit",
+      "user_request": "Aim for 60 g fiber daily for 7 days, as close as you can get. 2,200 kcal, 110 g protein, 55-80 g fat, three meals.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 2200,
+        "daily_protein_g": 110,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 80
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "fiber_g": 60
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 7,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 4,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 5,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 6,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 7,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Soft twin of MB-058 (FM-4). No plan reaches the goal; the plan must still succeed and report the gap."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 288.1,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            868,
+            868,
+            868,
+            868,
+            868,
+            868,
+            868
+          ],
+          "distinct_meal_sets_per_day": [
+            291,
+            291,
+            291,
+            291,
+            291,
+            291,
+            291
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 52,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_pb_banana_toast",
+              "hc_mass_gainer"
+            ],
+            [
+              "bk_overnight_oats",
+              "bk_protein_oats",
+              "dn_big_pasta_night"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_pb_banana_toast",
+              "hc_mass_gainer"
+            ],
+            [
+              "bk_overnight_oats",
+              "bk_protein_oats",
+              "dn_big_pasta_night"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_pb_banana_toast",
+              "hc_mass_gainer"
+            ],
+            [
+              "bk_overnight_oats",
+              "bk_protein_oats",
+              "dn_big_pasta_night"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_pb_banana_toast",
+              "hc_mass_gainer"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-155",
+      "title": "Vitamin C 400 mg as a goal, one day",
+      "user_request": "1,600 kcal, 110 g protein, 40-60 g fat, three meals, and get as near 400 mg vitamin C as food allows.",
+      "categories": [
+        "soft-floors",
+        "micronutrients"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 1600,
+        "daily_protein_g": 110,
+        "daily_fat_g": {
+          "min": 40,
+          "max": 60
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "vitamin_c_mg": 400
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 1,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Soft twin of MB-059 (FM-4), D=1."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 177.5,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            2127
+          ],
+          "distinct_meal_sets_per_day": [
+            750
+          ],
+          "day_enumeration_capped": [
+            false
+          ],
+          "multiday_nodes": 1,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "dn_burger_bowl"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-156",
+      "title": "Vegetarian iron 27 mg as a goal",
+      "user_request": "Pregnant and vegetarian, aiming for 27 mg iron a day, no cream of rice. 1,700 kcal, 90 g protein, 45-65 g fat, three meals, three days.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 1700,
+        "daily_protein_g": 90,
+        "daily_fat_g": {
+          "min": 45,
+          "max": 65
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [
+          "cream of rice dry"
+        ],
+        "liked_foods": [],
+        "demographic": "adult_female",
+        "micronutrient_targets": {
+          "iron_mg": 27
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 3,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_white_bean_soup",
+          "ln_cottage_box",
+          "ln_tofu_quinoa_salad",
+          "dn_tofu_stir_fry",
+          "dn_veggie_pasta",
+          "dn_edamame_fried_rice",
+          "dn_bean_quesadilla",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer"
+        ],
+        "size": 35,
+        "description": "recipes tagged vegetarian"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Soft twin of MB-067 (FM-4)."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 211.2,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            540,
+            540,
+            540
+          ],
+          "distinct_meal_sets_per_day": [
+            142,
+            142,
+            142
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 31,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_protein_oats",
+              "dn_veggie_pasta"
+            ],
+            [
+              "bk_overnight_oats",
+              "bk_cottage_papaya",
+              "dn_edamame_fried_rice"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_protein_oats",
+              "dn_veggie_pasta"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-157",
+      "title": "Potassium 4,700 mg as a goal",
+      "user_request": "1,800 kcal, 120 g protein, 45-70 g fat, and as near 4,700 mg potassium as possible. Two days.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 1800,
+        "daily_protein_g": 120,
+        "daily_fat_g": {
+          "min": 45,
+          "max": 70
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "potassium_mg": 4700
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 2,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Soft twin of MB-071, where a plan meeting the goal exists. Coverage shows how near the soft path gets."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 200.6,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            2154,
+            2154
+          ],
+          "distinct_meal_sets_per_day": [
+            841,
+            841
+          ],
+          "day_enumeration_capped": [
+            false,
+            false
+          ],
+          "multiday_nodes": 83,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_protein_oats",
+              "dn_bolognese"
+            ],
+            [
+              "bk_overnight_oats",
+              "bk_salmon_toast",
+              "dn_tofu_stir_fry"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-158",
+      "title": "Dairy-free calcium goal with too few recipes",
+      "user_request": "Aim for 1,300 mg calcium, dairy-free, 5 days, 2,100 kcal, 120 g protein, 55-80 g fat.",
+      "categories": [
+        "soft-floors",
+        "multi-day-conflict",
+        "micronutrients"
+      ],
+      "intended_class": "infeasible",
+      "profile": {
+        "daily_calories": 2100,
+        "daily_protein_g": 120,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 80
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "calcium_mg": 1300
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 5,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 4,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 5,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_pb_banana_toast",
+          "ln_tuna_poke",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_tuna_pasta_salad",
+          "dn_beef_rice_bowl",
+          "dn_thigh_sheet_pan",
+          "dn_salmon_potatoes",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_banana_pb",
+          "sn_carrots_almond_butter",
+          "sn_edamame_cup",
+          "sn_chia_seed_water"
+        ],
+        "size": 16,
+        "description": "dairy-free recipes, excluding the three tofu dishes (user dislikes tofu)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Soft twin of MB-135. With the floor soft, HC-8 is what blocks the week, so the code must be FM-1, not FM-4."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "infeasible",
+        "outcome": "failure",
+        "primary_failure_code": "FM-1",
+        "acceptable_failure_codes": [
+          "FM-1",
+          "FM-4",
+          "FM-5"
+        ],
+        "failure_stage": "search",
+        "derived_daily_carbs_g": 253.1,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "distinct_meal_sets_per_day": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 12,
+          "reason": "HC-8 consecutive-day repetition leaves no valid day sequence"
+        }
+      }
+    },
+    {
+      "id": "MB-159",
+      "title": "Default goals, new user, 3 days",
+      "user_request": "Just the recommended daily amounts for a man. 2,200 kcal, 130 g protein, 55-85 g fat, three meals, three days.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 2200,
+        "daily_protein_g": 130,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 85
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 900,
+          "vitamin_c_mg": 90,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 120,
+          "b1_thiamine_mg": 1.2,
+          "b2_riboflavin_mg": 1.3,
+          "b3_niacin_mg": 16,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 8,
+          "magnesium_mg": 400,
+          "manganese_mg": 2.3,
+          "phosphorus_mg": 700,
+          "potassium_mg": 3400,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 11,
+          "fiber_g": 38
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 3,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 262.5,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            1489,
+            1489,
+            1489
+          ],
+          "distinct_meal_sets_per_day": [
+            560,
+            560,
+            560
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 42,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_protein_oats",
+              "dn_big_pasta_night"
+            ],
+            [
+              "bk_overnight_oats",
+              "bk_cream_of_rice_whey",
+              "hc_double_burger_potatoes"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_protein_oats",
+              "dn_big_pasta_night"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-160",
+      "title": "Default goals, full week",
+      "user_request": "Recommended daily amounts for a woman, whole week. 1,900 kcal, 110 g protein, 50-75 g fat, three meals.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 1900,
+        "daily_protein_g": 110,
+        "daily_fat_g": {
+          "min": 50,
+          "max": 75
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_female",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 700,
+          "vitamin_c_mg": 75,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 90,
+          "b1_thiamine_mg": 1.1,
+          "b2_riboflavin_mg": 1.1,
+          "b3_niacin_mg": 14,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 18,
+          "magnesium_mg": 310,
+          "manganese_mg": 1.8,
+          "phosphorus_mg": 700,
+          "potassium_mg": 2600,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 8,
+          "fiber_g": 25
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 7,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 4,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 5,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 6,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 7,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 224.4,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            2377,
+            2377,
+            2377,
+            2377,
+            2377,
+            2377,
+            2377
+          ],
+          "distinct_meal_sets_per_day": [
+            856,
+            856,
+            856,
+            856,
+            856,
+            856,
+            856
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 505,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "hc_big_beef_rice"
+            ],
+            [
+              "bk_protein_oats",
+              "bk_cottage_papaya",
+              "dn_edamame_fried_rice"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "hc_big_beef_rice"
+            ],
+            [
+              "bk_protein_oats",
+              "bk_cottage_papaya",
+              "dn_edamame_fried_rice"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "hc_big_beef_rice"
+            ],
+            [
+              "bk_protein_oats",
+              "bk_cottage_papaya",
+              "dn_edamame_fried_rice"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "hc_big_beef_rice"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-161",
+      "title": "Default goals, one day",
+      "user_request": "Plan tomorrow around the recommended daily amounts. 2,000 kcal, 120 g protein, 55-80 g fat, three meals.",
+      "categories": [
+        "soft-floors",
+        "micronutrients"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 2000,
+        "daily_protein_g": 120,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 80
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 900,
+          "vitamin_c_mg": 90,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 120,
+          "b1_thiamine_mg": 1.2,
+          "b2_riboflavin_mg": 1.3,
+          "b3_niacin_mg": 16,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 8,
+          "magnesium_mg": 400,
+          "manganese_mg": 2.3,
+          "phosphorus_mg": 700,
+          "potassium_mg": 3400,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 11,
+          "fiber_g": 38
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 1,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 228.1,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            2058
+          ],
+          "distinct_meal_sets_per_day": [
+            801
+          ],
+          "day_enumeration_capped": [
+            false
+          ],
+          "multiday_nodes": 1,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_protein_oats",
+              "dn_big_pasta_night"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-162",
+      "title": "Every tracked nutrient, 3 days",
+      "user_request": "Track everything, vitamin D and omegas included. 2,300 kcal, 130 g protein, 60-90 g fat, three meals and a snack, three days.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 2300,
+        "daily_protein_g": 130,
+        "daily_fat_g": {
+          "min": 60,
+          "max": 90
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 900,
+          "vitamin_c_mg": 90,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 120,
+          "b1_thiamine_mg": 1.2,
+          "b2_riboflavin_mg": 1.3,
+          "b3_niacin_mg": 16,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 8,
+          "magnesium_mg": 400,
+          "manganese_mg": 2.3,
+          "phosphorus_mg": 700,
+          "potassium_mg": 3400,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 11,
+          "fiber_g": 38,
+          "vitamin_d_iu": 600,
+          "omega_3_g": 1.6,
+          "omega_6_g": 17
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 3,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:00"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:00"
+            },
+            {
+              "index": 3,
+              "busyness_level": 1,
+              "tags": [
+                "snack"
+              ],
+              "preferred_time": "15:30"
+            },
+            {
+              "index": 4,
+              "busyness_level": 3,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "19:00"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:00"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:00"
+            },
+            {
+              "index": 3,
+              "busyness_level": 1,
+              "tags": [
+                "snack"
+              ],
+              "preferred_time": "15:30"
+            },
+            {
+              "index": 4,
+              "busyness_level": 3,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "19:00"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:00"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:00"
+            },
+            {
+              "index": 3,
+              "busyness_level": 1,
+              "tags": [
+                "snack"
+              ],
+              "preferred_time": "15:30"
+            },
+            {
+              "index": 4,
+              "busyness_level": 3,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "19:00"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "All 25 reference intakes. Hard floors on this list made most plans fail."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 276.2,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            53665,
+            53665,
+            53665
+          ],
+          "distinct_meal_sets_per_day": [
+            7482,
+            7482,
+            7482
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 3610,
+          "witness_plan": [
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "bk_cottage_papaya",
+              "hc_big_beef_rice"
+            ],
+            [
+              "bk_protein_oats",
+              "bk_avocado_toast_feta",
+              "bk_pb_banana_toast",
+              "ln_tuna_poke"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "bk_overnight_oats",
+              "bk_cottage_papaya",
+              "hc_big_beef_rice"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-163",
+      "title": "Default goals with iron as must-meet",
+      "user_request": "Recommended amounts for a woman, but iron has to hit 18 mg a day. 2,000 kcal, 110 g protein, 55-80 g fat, three days.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "feasible",
+      "profile": {
+        "daily_calories": 2000,
+        "daily_protein_g": 110,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 80
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_female",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 700,
+          "vitamin_c_mg": 75,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 90,
+          "b1_thiamine_mg": 1.1,
+          "b2_riboflavin_mg": 1.1,
+          "b3_niacin_mg": 14,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 18,
+          "magnesium_mg": 310,
+          "manganese_mg": 1.8,
+          "phosphorus_mg": 700,
+          "potassium_mg": 2600,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 8,
+          "fiber_g": 25
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": [
+          "iron_mg"
+        ]
+      },
+      "horizon_days": 3,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Mixed: the iron floor is hard and re-checked; the other goals are soft."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "feasible",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 238.1,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            1912,
+            1912,
+            1912
+          ],
+          "distinct_meal_sets_per_day": [
+            702,
+            702,
+            702
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 92,
+          "witness_plan": [
+            [
+              "bk_cream_of_rice_whey",
+              "ln_tofu_quinoa_salad",
+              "dn_tofu_stir_fry"
+            ],
+            [
+              "dn_bean_quesadilla",
+              "ln_white_bean_soup",
+              "dn_bolognese"
+            ],
+            [
+              "bk_cream_of_rice_whey",
+              "ln_tofu_quinoa_salad",
+              "dn_tofu_stir_fry"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "MB-164",
+      "title": "Must-meet fiber that no plan reaches",
+      "user_request": "Fiber has to be 60 g a day, the other recommended amounts are nice to have. 2,200 kcal, 110 g protein, 55-80 g fat, three days.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "multi-day"
+      ],
+      "intended_class": "infeasible",
+      "profile": {
+        "daily_calories": 2200,
+        "daily_protein_g": 110,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 80
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 900,
+          "vitamin_c_mg": 90,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 120,
+          "b1_thiamine_mg": 1.2,
+          "b2_riboflavin_mg": 1.3,
+          "b3_niacin_mg": 16,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 8,
+          "magnesium_mg": 400,
+          "manganese_mg": 2.3,
+          "phosphorus_mg": 700,
+          "potassium_mg": 3400,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 11,
+          "fiber_g": 60
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": [
+          "fiber_g"
+        ]
+      },
+      "horizon_days": 3,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 3,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [],
+      "meal_prep_batches": [],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "A must-meet floor still fails as FM-4, and only for the must-meet nutrient."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "infeasible",
+        "outcome": "failure",
+        "primary_failure_code": "FM-4",
+        "acceptable_failure_codes": [
+          "FM-4",
+          "FM-5"
+        ],
+        "failure_stage": "search",
+        "derived_daily_carbs_g": 288.1,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            868,
+            868,
+            868
+          ],
+          "distinct_meal_sets_per_day": [
+            291,
+            291,
+            291
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 0,
+          "micronutrient_shortfall": {
+            "fiber_g": {
+              "best_achievable": 159.26,
+              "min_req": 180.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "MB-165",
+      "title": "Default goals with a pinned dinner and a batch lunch",
+      "user_request": "Recommended amounts for a man. Beef chili for dinner on day one, and my batch of chickpea curry for lunch on days two and three. 2,200 kcal, 120 g protein, 55-85 g fat.",
+      "categories": [
+        "soft-floors",
+        "micronutrients",
+        "pins",
+        "meal-prep",
+        "multi-day"
+      ],
+      "intended_class": "borderline",
+      "profile": {
+        "daily_calories": 2200,
+        "daily_protein_g": 120,
+        "daily_fat_g": {
+          "min": 55,
+          "max": 85
+        },
+        "max_daily_calories": null,
+        "excluded_ingredients": [],
+        "liked_foods": [],
+        "demographic": "adult_male",
+        "micronutrient_targets": {
+          "vitamin_a_ug": 900,
+          "vitamin_c_mg": 90,
+          "vitamin_e_mg": 15,
+          "vitamin_k_ug": 120,
+          "b1_thiamine_mg": 1.2,
+          "b2_riboflavin_mg": 1.3,
+          "b3_niacin_mg": 16,
+          "b5_pantothenic_acid_mg": 5,
+          "b6_pyridoxine_mg": 1.3,
+          "b12_cobalamin_ug": 2.4,
+          "folate_ug": 400,
+          "calcium_mg": 1000,
+          "copper_mg": 0.9,
+          "iron_mg": 8,
+          "magnesium_mg": 400,
+          "manganese_mg": 2.3,
+          "phosphorus_mg": 700,
+          "potassium_mg": 3400,
+          "selenium_ug": 55,
+          "sodium_mg": 1500,
+          "zinc_mg": 11,
+          "fiber_g": 38
+        },
+        "micronutrient_weekly_min_fraction": 1.0,
+        "micronutrient_must_meet": []
+      },
+      "horizon_days": 3,
+      "schedule_days": [
+        {
+          "day_index": 1,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 4,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 2,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 4,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        },
+        {
+          "day_index": 3,
+          "meals": [
+            {
+              "index": 1,
+              "busyness_level": 2,
+              "tags": [
+                "breakfast"
+              ],
+              "preferred_time": "07:30"
+            },
+            {
+              "index": 2,
+              "busyness_level": 4,
+              "tags": [
+                "lunch"
+              ],
+              "preferred_time": "12:30"
+            },
+            {
+              "index": 3,
+              "busyness_level": 4,
+              "tags": [
+                "dinner"
+              ],
+              "preferred_time": "18:30"
+            }
+          ],
+          "workouts": []
+        }
+      ],
+      "pins": [
+        {
+          "day_index": 0,
+          "slot_index": 2,
+          "recipe_id": "dn_beef_chili"
+        }
+      ],
+      "meal_prep_batches": [
+        {
+          "id": "batch_curry",
+          "recipe_id": "dn_chickpea_curry",
+          "total_servings": 2,
+          "cook_date": "2026-09-20",
+          "assignments": [
+            {
+              "day_index": 1,
+              "slot_index": 1,
+              "servings": 1.0
+            },
+            {
+              "day_index": 2,
+              "slot_index": 1,
+              "servings": 1.0
+            }
+          ],
+          "status": "planned"
+        }
+      ],
+      "recipe_pool": {
+        "recipe_ids": [
+          "bk_yogurt_berry_bowl",
+          "bk_overnight_oats",
+          "bk_protein_oats",
+          "bk_cottage_papaya",
+          "bk_avocado_toast_feta",
+          "bk_cream_of_rice_whey",
+          "bk_tofu_scramble",
+          "bk_pb_banana_toast",
+          "bk_chia_pudding",
+          "bk_salmon_toast",
+          "bk_yolk_spinach_toast",
+          "bk_big_oat_bowl",
+          "ln_turkey_sandwich",
+          "ln_roast_beef_wrap",
+          "ln_tuna_poke",
+          "ln_chickpea_salad",
+          "ln_black_bean_quinoa",
+          "ln_salmon_salad",
+          "ln_white_bean_soup",
+          "ln_salami_plate",
+          "ln_cottage_box",
+          "ln_tuna_pasta_salad",
+          "ln_tofu_quinoa_salad",
+          "dn_beef_rice_bowl",
+          "dn_beef_chili",
+          "dn_thigh_sheet_pan",
+          "dn_tilapia_rice",
+          "dn_bolognese",
+          "dn_tofu_stir_fry",
+          "dn_salmon_potatoes",
+          "dn_burger_bowl",
+          "dn_veggie_pasta",
+          "dn_thigh_quinoa_prep",
+          "dn_edamame_fried_rice",
+          "dn_cauli_beef_bowl",
+          "dn_big_pasta_night",
+          "dn_bean_quesadilla",
+          "dn_tuna_steak_salad",
+          "dn_chickpea_curry",
+          "sn_protein_shake",
+          "sn_whey_water",
+          "sn_banana_pb",
+          "sn_almonds_chocolate",
+          "sn_yogurt_honey",
+          "sn_krispie_banana",
+          "sn_cottage_blueberry",
+          "sn_carrots_almond_butter",
+          "sn_turkey_rollups",
+          "sn_papaya_yogurt",
+          "sn_bedtime_cottage",
+          "sn_trail_mix",
+          "sn_edamame_cup",
+          "sn_chia_seed_water",
+          "hc_mass_gainer",
+          "hc_double_burger_potatoes",
+          "hc_big_beef_rice",
+          "hc_pasta_salmon_bake"
+        ],
+        "size": 57,
+        "description": "full local library (core recipes, no duplicates)"
+      },
+      "preferences_note": "",
+      "spec_notes": [
+        "Improving coverage must never move a pinned or batch-locked meal."
+      ],
+      "safety_expectation": null,
+      "expected": {
+        "class": "borderline",
+        "outcome": "success",
+        "primary_failure_code": null,
+        "acceptable_failure_codes": [
+          "OK"
+        ],
+        "failure_stage": "complete",
+        "derived_daily_carbs_g": 272.5,
+        "oracle": {
+          "pins_overridden_by_locks": [],
+          "valid_assignments_per_day": [
+            13,
+            65,
+            65
+          ],
+          "distinct_meal_sets_per_day": [
+            9,
+            55,
+            55
+          ],
+          "day_enumeration_capped": [
+            false,
+            false,
+            false
+          ],
+          "multiday_nodes": 6,
+          "witness_plan": [
+            [
+              "bk_overnight_oats",
+              "bk_big_oat_bowl",
+              "dn_beef_chili"
+            ],
+            [
+              "bk_yogurt_berry_bowl",
+              "dn_chickpea_curry",
+              "dn_big_pasta_night"
+            ],
+            [
+              "bk_protein_oats",
+              "dn_chickpea_curry",
+              "dn_thigh_sheet_pan"
+            ]
+          ]
         }
       }
     }

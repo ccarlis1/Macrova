@@ -98,10 +98,10 @@ Area `tooling` · prefixes: `evaluation/`, `scripts/`, `.claude/hooks/`, `tests/
   - imports: —
   - imported by: evaluation.benchmark.build, evaluation.benchmark.scenarios
 - **`evaluation/benchmark/oracle.py`** — Independent spec-v3 feasibility oracle for benchmark scenarios.
-  - classes: DayResult, Oracle; functions: carbs_target, dietary_flag_exclusions
+  - classes: DayResult, Oracle; functions: carbs_target, dietary_flag_exclusions, must_meet_nutrients, must_meet_targets
   - imports: —
   - imported by: evaluation.benchmark.build
-- **`evaluation/benchmark/scenarios.py`** — 150 Macrova meal-planning benchmark scenarios.
+- **`evaluation/benchmark/scenarios.py`** — 165 Macrova meal-planning benchmark scenarios.
   - functions: B, M, P, S, W, day, five, pool, quick, rep, std3, std4
   - imports: evaluation.benchmark.library
   - imported by: evaluation.benchmark.build
@@ -143,7 +143,7 @@ Area `tooling` · prefixes: `evaluation/`, `scripts/`, `.claude/hooks/`, `tests/
 ## `evaluation/harness/`
 
 - **`evaluation/harness/compare.py`** — Compare run_benchmark.py output with oracle labels and re-verify every returned plan.
-  - functions: main, meal_type_match_stats, verify
+  - functions: main, meal_type_match_stats, nutrient_coverage, verify
   - imports: src.llm.tag_repository, src.planning.phase4_scoring
   - imported by: evaluation.harness.probes, evaluation.harness.sweep_meal_type_weight
 - **`evaluation/harness/diff_results.py`** — Diff two compare.py outputs and map every disagreement to a root-cause cluster.
@@ -206,7 +206,7 @@ Area `tooling` · prefixes: `evaluation/`, `scripts/`, `.claude/hooks/`, `tests/
 
 | directory | test files | other .py | mostly imports |
 |---|---|---|---|
-| `tests/` | 111 | 1 | data (80), planning (46), llm (45) |
+| `tests/` | 112 | 1 | data (81), planning (47), llm (45) |
 | `tests/api/` | 13 | 0 | api (13), data (9), planning (6) |
 | `tests/data_layer/` | 1 | 0 | data (1) |
 | `tests/integration/` | 4 | 0 | api (4), data (3), planning (2) |

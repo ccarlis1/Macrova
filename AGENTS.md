@@ -38,7 +38,7 @@ Run from the repo root.
 |---|---|
 | Any backend code | Backend tests |
 | An API model or route, or anything Flutter sends or receives | OpenAPI write and `--check`, then update the Flutter DTOs in the same change (api-contract skill) |
-| `src/planning/`, pins, batches, tags, the oracle or scenarios | The benchmark. The bar is 153/153 exact, with only timing fields changing (benchmark-audit skill). |
+| `src/planning/`, pins, batches, tags, the oracle or scenarios | The benchmark. The bar is 165/165 exact, with only timing fields changing (benchmark-audit skill). |
 | `frontend/` | Flutter analyze and test |
 | Code in any mapped area | Map `--check`. If the area's shape changed, update its area doc (docs-maintainer agent). |
 

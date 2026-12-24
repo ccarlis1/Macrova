@@ -29,9 +29,11 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 BENCH = REPO / "evaluation/benchmark"
 sys.path.insert(0, str(REPO))
+sys.path.insert(1, str(BENCH))
 os.chdir(REPO)
 os.environ["NUTRITION_TAG_REPO_PATH"] = str(BENCH / "recipe_tags.json")
 
+from oracle import must_meet_nutrients
 from src.api import server as S
 from src.data_layer.macro_targets import MacroTargetsError
 from src.data_layer.models import (Recipe, Ingredient, NutritionProfile, MicronutrientProfile, ProfilePin)
@@ -106,6 +108,7 @@ def run(sc, nutrition_mode: str = "stored"):
         **allergy_fields,
         "micronutrient_goals": p.get("micronutrient_targets") or None,
         "micronutrient_weekly_min_fraction": p.get("micronutrient_weekly_min_fraction", 1.0),
+        "micronutrient_must_meet": must_meet_nutrients(p),
         "max_daily_calories": p.get("max_daily_calories"),
         "recipe_ids": sc["recipe_pool"]["recipe_ids"], "recipe_tags_path": TAGS,
     }

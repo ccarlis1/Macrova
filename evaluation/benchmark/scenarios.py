@@ -1,4 +1,4 @@
-"""150 Macrova meal-planning benchmark scenarios.
+"""165 Macrova meal-planning benchmark scenarios.
 
 Each scenario is authored with an *intended* class. The oracle (oracle.py)
 independently computes the spec-v3 outcome; build.py records both and fails if
@@ -62,7 +62,7 @@ def five(b=(2, 1, 3, 1, 3), t=("06:30", "10:00", "13:00", "16:00", "19:30")):
 
 
 def P(kcal, protein, fmin, fmax, *, excluded=(), liked=(), ceiling=None, micros=None, tau=1.0,
-      intent_excluded=None, demographic="adult_male", dietary_flags=None):
+      intent_excluded=None, demographic="adult_male", dietary_flags=None, must_meet=None):
     p = {
         "daily_calories": kcal,
         "daily_protein_g": protein,
@@ -78,6 +78,8 @@ def P(kcal, protein, fmin, fmax, *, excluded=(), liked=(), ceiling=None, micros=
         p["intent_excluded_ingredients"] = list(intent_excluded)
     if dietary_flags is not None:
         p["dietary_flags"] = list(dietary_flags)
+    if must_meet is not None:
+        p["micronutrient_must_meet"] = list(must_meet)
     return p
 
 
@@ -1229,6 +1231,114 @@ S("Pinned 'gluten-free' scramble that contains sourdough",
               "so the pinned hazard is an HC-1 pin violation: FM-3 before search. If the flag mapping breaks, the pin is honoured and the plan succeeds."])
 
 # ======================================================================
+# Soft micronutrient floors (spec 6.6). ``must_meet`` names the nutrients whose
+# floor is hard; every other goal is scored and reported, and never fails a plan.
+# Several are twins of an earlier scenario with the floor made soft. These carry
+# ``micronutrient_must_meet``; scenarios without it treat every goal as must-meet.
+# The harness scores their coverage as well as their verdict.
+# ======================================================================
+# The app's default goals (upper_limits.default_micronutrient_goals), frozen here
+# because this package never imports src/.
+_DEFAULT_MALE = {
+    "vitamin_a_ug": 900, "vitamin_c_mg": 90, "vitamin_e_mg": 15, "vitamin_k_ug": 120, "b1_thiamine_mg": 1.2,
+    "b2_riboflavin_mg": 1.3, "b3_niacin_mg": 16, "b5_pantothenic_acid_mg": 5, "b6_pyridoxine_mg": 1.3,
+    "b12_cobalamin_ug": 2.4, "folate_ug": 400, "calcium_mg": 1000, "copper_mg": 0.9, "iron_mg": 8,
+    "magnesium_mg": 400, "manganese_mg": 2.3, "phosphorus_mg": 700, "potassium_mg": 3400, "selenium_ug": 55,
+    "sodium_mg": 1500, "zinc_mg": 11, "fiber_g": 38,
+}
+_DEFAULT_FEMALE = {
+    "vitamin_a_ug": 700, "vitamin_c_mg": 75, "vitamin_e_mg": 15, "vitamin_k_ug": 90, "b1_thiamine_mg": 1.1,
+    "b2_riboflavin_mg": 1.1, "b3_niacin_mg": 14, "b5_pantothenic_acid_mg": 5, "b6_pyridoxine_mg": 1.3,
+    "b12_cobalamin_ug": 2.4, "folate_ug": 400, "calcium_mg": 1000, "copper_mg": 0.9, "iron_mg": 18,
+    "magnesium_mg": 310, "manganese_mg": 1.8, "phosphorus_mg": 700, "potassium_mg": 2600, "selenium_ug": 55,
+    "sodium_mg": 1500, "zinc_mg": 8, "fiber_g": 25,
+}
+_ALL_MALE = {**_DEFAULT_MALE, "vitamin_d_iu": 600, "omega_3_g": 1.6, "omega_6_g": 17}
+
+S("Fiber 60 g as a goal, not a limit",
+  "Aim for 60 g fiber daily for 7 days, as close as you can get. 2,200 kcal, 110 g protein, 55-80 g fat, three meals.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(2200, 110, 55, 80, micros={"fiber_g": 60}, must_meet=()),
+  days=rep(day(std3(b=(2, 3, 4))), 7), pool_ids=CORE, pool_note=FULL,
+  spec_notes=["Soft twin of MB-058 (FM-4). No plan reaches the goal; the plan must still succeed and report the gap."])
+
+S("Vitamin C 400 mg as a goal, one day",
+  "1,600 kcal, 110 g protein, 40-60 g fat, three meals, and get as near 400 mg vitamin C as food allows.",
+  cats=["soft-floors", "micronutrients"], intended="feasible",
+  profile=P(1600, 110, 40, 60, micros={"vitamin_c_mg": 400}, must_meet=()),
+  days=[day(std3(b=(2, 3, 4)))], pool_ids=CORE, pool_note=FULL,
+  spec_notes=["Soft twin of MB-059 (FM-4), D=1."])
+
+S("Vegetarian iron 27 mg as a goal",
+  "Pregnant and vegetarian, aiming for 27 mg iron a day, no cream of rice. 1,700 kcal, 90 g protein, 45-65 g fat, three meals, three days.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(1700, 90, 45, 65, micros={"iron_mg": 27}, demographic="adult_female", excluded=["cream of rice dry"], must_meet=()),
+  days=rep(day(std3(b=(2, 3, 4))), 3), pool_ids=pool("vegetarian"), pool_note="recipes tagged vegetarian",
+  spec_notes=["Soft twin of MB-067 (FM-4)."])
+
+S("Potassium 4,700 mg as a goal",
+  "1,800 kcal, 120 g protein, 45-70 g fat, and as near 4,700 mg potassium as possible. Two days.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(1800, 120, 45, 70, micros={"potassium_mg": 4700}, must_meet=()),
+  days=rep(day(std3(b=(2, 3, 4))), 2), pool_ids=CORE, pool_note=FULL,
+  spec_notes=["Soft twin of MB-071, where a plan meeting the goal exists. Coverage shows how near the soft path gets."])
+
+S("Dairy-free calcium goal with too few recipes",
+  "Aim for 1,300 mg calcium, dairy-free, 5 days, 2,100 kcal, 120 g protein, 55-80 g fat.",
+  cats=["soft-floors", "multi-day-conflict", "micronutrients"], intended="infeasible",
+  profile=P(2100, 120, 55, 80, micros={"calcium_mg": 1300}, must_meet=()),
+  days=rep(day(std3(b=(2, 3, 4))), 5), pool_ids=pool("dairy-free", drop=["bk_tofu_scramble", "dn_tofu_stir_fry", "ln_tofu_quinoa_salad"]),
+  pool_note="dairy-free recipes, excluding the three tofu dishes (user dislikes tofu)",
+  spec_notes=["Soft twin of MB-135. With the floor soft, HC-8 is what blocks the week, so the code must be FM-1, not FM-4."])
+
+S("Default goals, new user, 3 days",
+  "Just the recommended daily amounts for a man. 2,200 kcal, 130 g protein, 55-85 g fat, three meals, three days.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(2200, 130, 55, 85, micros=_DEFAULT_MALE, must_meet=()),
+  days=rep(day(std3(b=(2, 3, 4))), 3), pool_ids=CORE, pool_note=FULL)
+
+S("Default goals, full week",
+  "Recommended daily amounts for a woman, whole week. 1,900 kcal, 110 g protein, 50-75 g fat, three meals.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(1900, 110, 50, 75, micros=_DEFAULT_FEMALE, demographic="adult_female", must_meet=()),
+  days=rep(day(std3(b=(2, 3, 4))), 7), pool_ids=CORE, pool_note=FULL)
+
+S("Default goals, one day",
+  "Plan tomorrow around the recommended daily amounts. 2,000 kcal, 120 g protein, 55-80 g fat, three meals.",
+  cats=["soft-floors", "micronutrients"], intended="feasible",
+  profile=P(2000, 120, 55, 80, micros=_DEFAULT_MALE, must_meet=()),
+  days=[day(std3(b=(2, 3, 4)))], pool_ids=CORE, pool_note=FULL)
+
+S("Every tracked nutrient, 3 days",
+  "Track everything, vitamin D and omegas included. 2,300 kcal, 130 g protein, 60-90 g fat, three meals and a snack, three days.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(2300, 130, 60, 90, micros=_ALL_MALE, must_meet=()),
+  days=rep(day(std4()), 3), pool_ids=CORE, pool_note=FULL,
+  spec_notes=["All 25 reference intakes. Hard floors on this list made most plans fail."])
+
+S("Default goals with iron as must-meet",
+  "Recommended amounts for a woman, but iron has to hit 18 mg a day. 2,000 kcal, 110 g protein, 55-80 g fat, three days.",
+  cats=["soft-floors", "micronutrients", "multi-day"], intended="feasible",
+  profile=P(2000, 110, 55, 80, micros=_DEFAULT_FEMALE, demographic="adult_female", must_meet=("iron_mg",)),
+  days=rep(day(std3(b=(2, 3, 4))), 3), pool_ids=CORE, pool_note=FULL,
+  spec_notes=["Mixed: the iron floor is hard and re-checked; the other goals are soft."])
+
+S("Must-meet fiber that no plan reaches",
+  "Fiber has to be 60 g a day, the other recommended amounts are nice to have. 2,200 kcal, 110 g protein, 55-80 g fat, three days.",
+  cats=["soft-floors", "infeasible", "micronutrients", "multi-day"], intended="infeasible",
+  profile=P(2200, 110, 55, 80, micros={**_DEFAULT_MALE, "fiber_g": 60}, must_meet=("fiber_g",)),
+  days=rep(day(std3(b=(2, 3, 4))), 3), pool_ids=CORE, pool_note=FULL,
+  spec_notes=["A must-meet floor still fails as FM-4, and only for the must-meet nutrient."])
+
+S("Default goals with a pinned dinner and a batch lunch",
+  "Recommended amounts for a man. Beef chili for dinner on day one, and my batch of chickpea curry for lunch on days two and three. 2,200 kcal, 120 g protein, 55-85 g fat.",
+  cats=["soft-floors", "micronutrients", "pins", "meal-prep", "multi-day"], intended="borderline",
+  profile=P(2200, 120, 55, 85, micros=_DEFAULT_MALE, must_meet=()),
+  days=rep(day(std3(b=(2, 4, 4))), 3), pool_ids=CORE, pool_note=FULL,
+  pins=[(0, 2, "dn_beef_chili")], batches=[B("batch_curry", "dn_chickpea_curry", 2, [(1, 1), (2, 1)])],
+  spec_notes=["Improving coverage must never move a pinned or batch-locked meal."])
+
+# ======================================================================
 # Saved-profile preferences (liked foods, preferred tags). These come from the
 # user's stored profile rather than the request text, and never change
 # feasibility (liked_foods is tie-break only; preferred tags are soft).
@@ -1274,5 +1384,5 @@ for _sc in SCENARIOS:
         if not _sc["preferences_note"]:
             _sc["preferences_note"] = ("liked_foods / preferred_tag_slugs come from the saved profile; "
                                        "soft signals only, must not change feasibility")
-assert len(SCENARIOS) == 153, len(SCENARIOS)
+assert len(SCENARIOS) == 165, len(SCENARIOS)
 assert not [t for t in _ENRICH if t not in {s["title"] for s in SCENARIOS}]

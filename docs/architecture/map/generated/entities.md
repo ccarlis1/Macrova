@@ -27,7 +27,7 @@ Dataclasses, pydantic models (direct or via a repo base class), Enums and TypedD
 | `IngredientResolveRequest` | pydantic | `src/api/server.py` | fdc_id, name, ingredient_source |
 | `IngredientSearchResponse` | pydantic | `src/api/server.py` | results |
 | `IngredientSearchResultItem` | pydantic | `src/api/server.py` | fdc_id, description, score |
-| `MicronutrientDefaultsResponse` | pydantic | `src/api/server.py` | demographic, micronutrient_goals, left_out, micronutrient_weekly_min_fraction |
+| `MicronutrientDefaultsResponse` | pydantic | `src/api/server.py` | demographic, micronutrient_goals, left_out, upper_limits, micronutrient_weekly_min_fraction |
 | `NutritionIngredientLine` | pydantic | `src/api/server.py` | name, quantity, unit, grams_per_unit |
 | `NutritionSummaryRequest` | pydantic | `src/api/server.py` | servings, ingredients |
 | `PlanFailure` | pydantic | `src/api/server.py` | code, message, day_index, slot_index, slot_id, date, details, fix_hint, explanation, fix, cause |

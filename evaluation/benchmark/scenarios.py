@@ -1237,8 +1237,8 @@ S("Pinned 'gluten-free' scramble that contains sourdough",
 # ``micronutrient_must_meet``; scenarios without it treat every goal as must-meet.
 # The harness scores their coverage as well as their verdict.
 # ======================================================================
-# The app's default goals (upper_limits.default_micronutrient_goals), frozen here
-# because this package never imports src/.
+# The app's default goals as of 2026-12-22, before vitamin D and the omegas were added.
+# Frozen here because this package never imports src/.
 _DEFAULT_MALE = {
     "vitamin_a_ug": 900, "vitamin_c_mg": 90, "vitamin_e_mg": 15, "vitamin_k_ug": 120, "b1_thiamine_mg": 1.2,
     "b2_riboflavin_mg": 1.3, "b3_niacin_mg": 16, "b5_pantothenic_acid_mg": 5, "b6_pyridoxine_mg": 1.3,

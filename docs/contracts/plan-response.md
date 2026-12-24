@@ -84,9 +84,10 @@ Sprint 2 BE-20. Query parameter `demographic` (required; `adult_male`, `adult_fe
 - `demographic`: echoed.
 - `micronutrient_goals`: nutrient key → daily amount; the demographic's RDIs minus `left_out` (`default_micronutrient_goals`).
 - `left_out`: nutrient keys the default drops, in reference-table order (`default_micronutrient_left_out`).
+- `upper_limits`: nutrient key → the daily upper limit `/plan` enforces for this demographic; nutrients without one are absent. A must-meet goal with τ × goal above its limit can never be met, so refuse it before planning.
 - `micronutrient_weekly_min_fraction`: the default τ (`DEFAULT_MICRONUTRIENT_WEEKLY_MIN_FRACTION`, 1.0).
 
-All four come from `src/data_layer/upper_limits.py`, the same default the MCP server applies for `targets.demographic`. The route does not change planning: `/plan` tracks micronutrients only when the request sends `micronutrient_goals`, with or without `demographic`. A client that wants the default sends these goals itself.
+All of these come from `src/data_layer/upper_limits.py`, the same default the MCP server applies for `targets.demographic`. The route does not change planning: `/plan` tracks micronutrients only when the request sends `micronutrient_goals`, with or without `demographic`. A client that wants the default sends these goals itself.
 
 ## Recipe sync: `default_servings`
 

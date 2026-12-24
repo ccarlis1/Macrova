@@ -24,7 +24,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, constr, model_validator
-from dataclasses import dataclass, fields as dc_fields, replace
+from dataclasses import asdict, dataclass, fields as dc_fields, replace
 
 from src.ingestion.nutrient_mapper import MappedNutrition, NutrientMapper
 from src.ingestion.ingredient_cache import CachedIngredientLookup
@@ -44,6 +44,7 @@ from src.data_layer.upper_limits import (
     Demographic,
     default_micronutrient_goals,
     default_micronutrient_left_out,
+    upper_limits,
     upper_limits_for,
 )
 from src.data_layer import user_data
@@ -454,6 +455,14 @@ class MicronutrientDefaultsResponse(BaseModel):
             "Nutrient keys the default leaves out because the bundled sample recipes can't "
             "meet them at the full weekly target, in reference-table order. A user may still "
             "add them back as goals."
+        ),
+    )
+    upper_limits: Dict[str, float] = Field(
+        ...,
+        description=(
+            "Daily upper limits the planner enforces for this demographic, nutrient key -> daily "
+            "amount (data/reference/ul_by_demographic.json). A nutrient without one is absent. "
+            "A must-meet goal can't be met when τ × goal is above its limit."
         ),
     )
     micronutrient_weekly_min_fraction: float = Field(
@@ -2149,6 +2158,7 @@ def get_micronutrient_defaults(
             demographic=demographic,
             micronutrient_goals=default_micronutrient_goals(demographic),
             left_out=list(default_micronutrient_left_out(demographic)),
+            upper_limits={k: v for k, v in asdict(upper_limits(demographic)).items() if v is not None},
             micronutrient_weekly_min_fraction=DEFAULT_MICRONUTRIENT_WEEKLY_MIN_FRACTION,
         )
     except Exception as exc:

@@ -307,25 +307,25 @@ def _sample_plan(targets: Dict[str, Any], days: int = 7, **arguments):
 
 
 def test_sample_recipes_with_demographic_default_plan_seven_days():
-    """Failed before BE-20: all 25 RDIs at τ = 1.0 (FM-4)."""
+    """All 25 RDIs. Failed with FM-4 while every goal was a hard floor."""
     result = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male"})
     assert result.is_error is False
     out = result.structured_content
     assert out["status"] == "success", out["failure"]
     assert len(out["days"]) == 7
-    assert "Omega-3 (ALA) (g)" not in out["weekly_micronutrients"]
-    assert "Vitamin D (IU)" not in out["weekly_micronutrients"]
+    assert len(out["weekly_micronutrients"]) == 25
+    assert not any("left out" in w or "leave out" in w for w in out["warnings"])
+    assert "Vitamin D (IU)" in out["weekly_micronutrients"]
     assert "Vitamin C (mg)" in out["weekly_micronutrients"]
 
 
 def test_default_warning_names_left_out_nutrients_and_the_override():
-    out = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male"}).structured_content
+    out = _sample_plan({**DEMO_TARGETS, "demographic": "pregnancy"}).structured_content
     warning = out["warnings"][0]
-    assert warning.startswith("The default micronutrient goals for adult_male leave out ")
-    assert "the bundled sample recipes can't meet them" in warning
-    assert "Vitamin D (IU), Omega-3 (ALA) (g) and Omega-6 (linoleic acid) (g)" in warning
+    assert warning.startswith("The default micronutrient goals for pregnancy leave out Vitamin E (mg)")
+    assert "the bundled sample recipes can't meet it" in warning
     assert "targets.micronutrient_goals" in warning
-    assert '"vitamin_d_iu": <daily amount>, "omega_3_g": <daily amount>' in warning
+    assert '"vitamin_e_mg": <daily amount>' in warning
 
 
 @pytest.mark.parametrize("goals", [{}, {"iron_mg": 8}])
@@ -340,10 +340,10 @@ def test_no_left_out_warning_without_a_demographic():
 
 
 def test_override_restores_a_left_out_nutrient():
-    targets = models.Targets(**DEMO_TARGETS, demographic="adult_male", micronutrient_goals={"omega_3_g": 1.6})
+    targets = models.Targets(**DEMO_TARGETS, demographic="pregnancy", micronutrient_goals={"vitamin_e_mg": 15})
     goals, left_out = tools._micronutrient_goals(targets)
-    assert goals["omega_3_g"] == 1.6
-    assert goals["vitamin_c_mg"] == 90.0  # the rest of the default stays
+    assert goals["vitamin_e_mg"] == 15.0
+    assert goals["vitamin_c_mg"] == 85.0  # the rest of the default stays
     assert left_out == ()
     omega = {**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": {"omega_3_g": 1.6}}
     assert _sample_plan(omega, days=2).structured_content["status"] == "success"
@@ -492,7 +492,10 @@ def test_weekly_progress_is_met_at_the_tau_minimum():
 
 
 def test_successful_low_tau_plan_reports_every_goal_met():
-    result = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_weekly_min_fraction": 0.5}, days=3)
+    # Without the three goals these recipes can't fully reach.
+    left_out = {"vitamin_d_iu": 0, "omega_3_g": 0, "omega_6_g": 0}
+    targets = {**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": left_out}
+    result = _sample_plan({**targets, "micronutrient_weekly_min_fraction": 0.5}, days=3)
     out = result.structured_content
     assert out["status"] == "success", out["failure"]
     assert out["weekly_micronutrients"]
@@ -520,14 +523,13 @@ def test_goal_order_follows_nutrient_keys_not_json_order():
 
 
 def test_left_out_warning_names_sample_recipes_only_when_they_are_used():
-    out = _plan(days=1, targets={**TARGETS, "demographic": "adult_male"}).structured_content
+    out = _plan(days=1, targets={**TARGETS, "demographic": "pregnancy"}).structured_content
     (warning,) = [w for w in out["warnings"] if "targets.micronutrient_goals" in w]
     assert "sample recipes" not in warning
     assert (
-        "Vitamin D (IU), Omega-3 (ALA) (g) and Omega-6 (linoleic acid) (g) were left out of the default goals"
-        " for adult_male" in warning
+        "Vitamin E (mg) was left out of the default goals for pregnancy" in warning
     )
-    assert "To plan for them anyway, add them to targets.micronutrient_goals" in warning
+    assert "To plan for it anyway, add it to targets.micronutrient_goals" in warning
     assert tools._left_out_warning("adult_male", (), use_sample_recipes=False) is None
 
 

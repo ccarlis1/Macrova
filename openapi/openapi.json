@@ -628,12 +628,21 @@
             "description": "Default \u03c4: the fraction of each must-meet weekly goal a plan has to reach (PlanRequest.micronutrient_weekly_min_fraction).",
             "title": "Micronutrient Weekly Min Fraction",
             "type": "number"
+          },
+          "upper_limits": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Daily upper limits the planner enforces for this demographic, nutrient key -> daily amount (data/reference/ul_by_demographic.json). A nutrient without one is absent. A must-meet goal can't be met when \u03c4 \u00d7 goal is above its limit.",
+            "title": "Upper Limits",
+            "type": "object"
           }
         },
         "required": [
           "demographic",
           "micronutrient_goals",
           "left_out",
+          "upper_limits",
           "micronutrient_weekly_min_fraction"
         ],
         "title": "MicronutrientDefaultsResponse",

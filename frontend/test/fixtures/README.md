@@ -93,15 +93,16 @@ Used by `test/starter_recipe_api_test.dart` (DTO, client),
 
 Captured in-process (FastAPI `TestClient`, run from the repo root with
 `PYTHONPATH=.` on the sprint2-wave2 commit `dba3bf1`; the two 200 responses re-captured
-on `87f0213`, after vitamin D left the default) with `MACROVA_DATA_DIR`
+2026-12-23, after vitamin D and the omegas returned to the default and
+`upper_limits` was added) with `MACROVA_DATA_DIR`
 pointing at an empty temp folder and `NUTRITION_USER_PROFILE_PATH` at a
 non-existent temp file. The endpoint reads neither; it is derived from
-`src/data_layer/upper_limits.py` and `data/reference/rdi_by_demographic.json`.
+`src/data_layer/upper_limits.py` and the RDI and UL tables in `data/reference/`.
 
 | File | Request | Notes |
 | --- | --- | --- |
-| `micronutrient_defaults_adult_male.json` | `GET /api/v1/micronutrient_defaults?demographic=adult_male` | 22 goals; `left_out: [vitamin_d_iu, omega_3_g, omega_6_g]`; τ 1.0 |
-| `micronutrient_defaults_pregnancy.json` | `GET …?demographic=pregnancy` | 21 goals; `left_out: [vitamin_d_iu, vitamin_e_mg, omega_3_g, omega_6_g]` |
+| `micronutrient_defaults_adult_male.json` | `GET /api/v1/micronutrient_defaults?demographic=adult_male` | 25 goals; `left_out: []`; τ 1.0 |
+| `micronutrient_defaults_pregnancy.json` | `GET …?demographic=pregnancy` | 24 goals; `left_out: [vitamin_e_mg]` |
 | `micronutrient_defaults_error_invalid.json` | `GET …?demographic=teen_male` | 400 `INVALID_REQUEST` (a missing `demographic` returns the same body) |
 
 Used by `test/micronutrient_defaults_api_test.dart` (DTO, client),

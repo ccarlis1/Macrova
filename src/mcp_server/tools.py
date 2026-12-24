@@ -513,16 +513,17 @@ def _left_out_warning(
     names = [plain_name(k) for k in left_out]
     listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     example = ", ".join(f'"{k}": <daily amount>' for k in left_out)
+    them = "it" if len(names) == 1 else "them"
     if use_sample_recipes:
         reason = (
             f"The default micronutrient goals for {demographic} leave out {listed}: the bundled "
-            f"sample recipes can't meet them at the full weekly target."
+            f"sample recipes can't meet {them} at the full weekly target."
         )
     else:
         verb = "was" if len(names) == 1 else "were"
         reason = f"{listed} {verb} left out of the default goals for {demographic}."
     return (
-        f"{reason} To plan for them anyway, add them to targets.micronutrient_goals, "
+        f"{reason} To plan for {them} anyway, add {them} to targets.micronutrient_goals, "
         f"for example {{{example}}}."
     )
 

@@ -3,6 +3,7 @@
   "micronutrient_goals": {
     "vitamin_a_ug": 770.0,
     "vitamin_c_mg": 85.0,
+    "vitamin_d_iu": 600.0,
     "vitamin_k_ug": 90.0,
     "b1_thiamine_mg": 1.4,
     "b2_riboflavin_mg": 1.4,
@@ -21,13 +22,27 @@
     "selenium_ug": 60.0,
     "sodium_mg": 1500.0,
     "zinc_mg": 11.0,
-    "fiber_g": 28.0
+    "fiber_g": 28.0,
+    "omega_3_g": 1.4,
+    "omega_6_g": 13.0
   },
   "left_out": [
-    "vitamin_d_iu",
-    "vitamin_e_mg",
-    "omega_3_g",
-    "omega_6_g"
+    "vitamin_e_mg"
   ],
+  "upper_limits": {
+    "vitamin_a_ug": 3000.0,
+    "vitamin_c_mg": 2000.0,
+    "vitamin_d_iu": 4000.0,
+    "vitamin_e_mg": 1000.0,
+    "b6_pyridoxine_mg": 100.0,
+    "folate_ug": 1000.0,
+    "calcium_mg": 2500.0,
+    "copper_mg": 10.0,
+    "iron_mg": 45.0,
+    "manganese_mg": 11.0,
+    "phosphorus_mg": 3500.0,
+    "selenium_ug": 400.0,
+    "zinc_mg": 40.0
+  },
   "micronutrient_weekly_min_fraction": 1.0
 }

@@ -172,13 +172,40 @@ function stats(vals, mult = 1) {
     return `<div><small>${['Calories', 'Protein', 'Carbs', 'Fat'][i]}</small><span class="number">${fmt(v)}${i ? 'g' : ''}</span>${goal ? `<div class="meter"><div style="width:${(v * 100) / goal}%"></div></div><small>of ${fmt(goal)}${u}</small>` : targets[i] ? `<small>${Math.round((v / targets[i]) * 100)}% daily</small>` : ''}</div>`
   })}</div>`
 }
+// Illustrative food amounts stay independent of edits to the user's targets.
+function nutrientAmount(kcal, i) {
+  const fraction = { 2: 0.96, 3: 0.76, 18: 0.84, 19: 0.82 }[i] ?? 1.05 + (i % 3) / 10
+  return +((goals[i] * fraction * kcal) / 2160).toFixed(2)
+}
 function micro(kcal, n = 0, multiplier = 1) {
-  return `<div class="micro">${list(nutrients, (t, i) => {
-    const v =
-      ((goals[i] || { 2: 450, 23: 1.5, 24: 12 }[i]) * (i === 19 ? 0.82 : 1.05 + (i % 3) / 10) * kcal) /
-      2160
-    return `<div class="row"><span>${t}${i === 19 ? ' limit' : ''}</span><b>${+(+v.toFixed(2) * multiplier).toFixed(2)}${n && profile.goals[i] ? ' / ' + +(profile.goals[i] * n).toFixed(2) : ''} ${unit(i)}</b></div>`
-  })}</div>`
+  return (
+    '<div class="micro ' +
+    (n ? 'plan-micro' : '') +
+    '">' +
+    list(nutrients, (t, i) => {
+      const amount = +(nutrientAmount(kcal, i) * multiplier).toFixed(2)
+      const target = +(n * (profile.goals[i] || 0)).toFixed(2)
+      const percent =
+        target && i !== sodium && amount < target
+          ? '<small>' + Math.floor((amount * 100) / target) + '% of goal</small>'
+          : ''
+      return (
+        '<div class="row" data-nutrient="' +
+        i +
+        '"><span>' +
+        t +
+        (i === sodium ? ' limit' : '') +
+        '</span><b>' +
+        amount +
+        (target ? ' / ' + target : '') +
+        ' ' +
+        unit(i) +
+        percent +
+        '</b></div>'
+      )
+    }) +
+    '</div>'
+  )
 }
 function picture(r) {
   return r.photo ? `<img class="art" alt="${esc(r.name)}" src="${esc(r.photo)}">` : art(r.id)

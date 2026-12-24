@@ -1,31 +1,31 @@
 {
- "planner_slots_known": 656,
- "planner_slots_mismatched": 129,
- "planner_mismatch_rate": 0.19664634146341464,
- "lunch_mismatches": 63,
- "avoidable_lunch_mismatches": 20,
- "avoidable_lunch_slot_rate": 0.09950248756218906,
- "avoidable_share_of_lunch_mismatches": 0.31746031746031744,
+ "planner_slots_known": 755,
+ "planner_slots_mismatched": 149,
+ "planner_mismatch_rate": 0.19735099337748344,
+ "lunch_mismatches": 69,
+ "avoidable_lunch_mismatches": 24,
+ "avoidable_lunch_slot_rate": 0.10344827586206896,
+ "avoidable_share_of_lunch_mismatches": 0.34782608695652173,
  "by_meal_type": {
   "breakfast": {
-   "known": 209,
-   "mismatched": 17,
-   "mismatch_rate": 0.08133971291866028
+   "known": 242,
+   "mismatched": 22,
+   "mismatch_rate": 0.09090909090909091
   },
   "dinner": {
-   "known": 195,
-   "mismatched": 45,
-   "mismatch_rate": 0.23076923076923078
+   "known": 227,
+   "mismatched": 54,
+   "mismatch_rate": 0.23788546255506607
   },
   "lunch": {
-   "known": 201,
-   "mismatched": 63,
-   "mismatch_rate": 0.31343283582089554
+   "known": 232,
+   "mismatched": 69,
+   "mismatch_rate": 0.2974137931034483
   },
   "snack": {
-   "known": 51,
+   "known": 54,
    "mismatched": 4,
-   "mismatch_rate": 0.0784313725490196
+   "mismatch_rate": 0.07407407407407407
   }
  }
 }

@@ -107,6 +107,8 @@ def _build_scenario(sc: dict):
         "disliked_foods": p.get("excluded_ingredients", []),
         "micronutrient_goals": p.get("micronutrient_targets") or None,
         "micronutrient_weekly_min_fraction": p.get("micronutrient_weekly_min_fraction", 1.0),
+        # A scenario without the key treats every goal as must-meet (benchmark README).
+        "micronutrient_must_meet": p.get("micronutrient_must_meet", list(p.get("micronutrient_targets") or {})),
         "max_daily_calories": p.get("max_daily_calories"),
         "recipe_ids": sc["recipe_pool"]["recipe_ids"],
         "recipe_tags_path": TAGS,

@@ -159,14 +159,19 @@ function summary(p, i, review = false) {
       : empty
   if (i === 1) return esc(p.restrictions.join(', ') || empty)
   if (i === 2)
-    return [
-      p.name || 'Name ' + empty,
-      p.height || 'Height ' + empty,
-      p.weight ? p.weight + ' lb' : 'Weight ' + empty,
-      p.group === 'Not set' ? 'Group ' + empty : p.group,
-    ]
-      .map(esc)
-      .join(' · ')
+    return (
+      [
+        p.name || 'Name ' + empty,
+        p.height || 'Height ' + empty,
+        p.weight ? p.weight + ' lb' : 'Weight ' + empty,
+        p.group === 'Not set' ? 'Group ' + empty : p.group,
+      ]
+        .map(esc)
+        .join(' · ') +
+      (review && p.group !== 'Not set'
+        ? '<br>Micronutrient goals · ' + esc(p.group.split(' (')[0]) + ' defaults'
+        : '')
+    )
   if (i === 3 && p.scheduleSkipped) return empty
   if (i === 3)
     return (
@@ -197,7 +202,19 @@ function profileEdit(s) {
       paint()
       return
     }
+    if (s.id === 2) {
+      const invalid = nutrients.findIndex((_, i) => goalError(s.p, i))
+      if (invalid >= 0) {
+        s.loading = false
+        paint(false)
+        return showGoal(invalid)
+      }
+    }
     commitProfile(s.p)
+    if (s.id === 2 && problem === 'micro' && !missingRequired().length) {
+      problem = ''
+      stack.at(-1).goalsUpdated = true
+    }
     if (s.id === 3) {
       profile.scheduleChanged = true
       profile.scheduleSkipped = false
@@ -277,24 +294,21 @@ function profileForm(s, i) {
       field('Name', p.name, (v) => change('name', v)) +
       line('Height', p.height || 'Choose height', () => heightPicker(s)) +
       field('Body weight (lb)', p.weight, (v) => change('weight', v), 'number', 'min="1"') +
-      hint('Weight sets your suggested protein target.') +
+      (s.step ? '' : hint('Weight sets your suggested protein target.')) +
       select('Demographic group', groups, p.group, (v) => {
-        change('group', v)
-        if (v !== 'Not set' && !p.goals.some(Number)) fillGoals(s)
-        else paint()
+        p.group = v
+        fillGoals(s)
       }) +
-      hint('Your group sets daily micronutrient goals and upper limits.') +
       (s.step
         ? ''
         : subtitle('Daily micronutrients') +
-          hint(
-            'Defaults leave out vitamin D, omega-3 and omega-6. Enter a value to add any goal. Your own goals are kept.',
-          ) +
+          hint('Plans must reach required goals. Your group sets daily upper limits.') +
+          (groups.indexOf(p.group) >= 3 ? hint('Vitamin E has no default for this group.') : '') +
           (s.loading
             ? hint('Loading defaults…')
             : s.failed
               ? error('Couldn’t load defaults.') + btn('Retry', () => fillGoals(s))
-              : goalFields(p.goals)))
+              : goalFields(p.goals, p)))
     )
   }
   if (i === 3) return hint('You can change this schedule for each plan.') + scheduleUI(p.schedule, s)
@@ -366,33 +380,95 @@ function heightPicker(s) {
   $('.wheel').scrollTop = 44 * (s.p.height ? a.indexOf(s.p.height) : 20)
 }
 function fillGoals(s) {
+  const p = s.p,
+    defaults = groupGoals[groups.indexOf(p.group)]
+  p.goals = nutrients.map((_, i) =>
+    p.editedGoals?.[i] || p.required?.[i] ? p.goals[i] : (defaults[i] ?? ''),
+  )
+  s.changed()
   s.failed = false
-  s.loading = true
+  s.loading = !s.step && !!defaults.length
   paint()
-  setTimeout(() => {
-    s.loading = false
-    if (s.p.group !== 'Not set' && !s.p.goals.some(Number)) {
-      s.p.goals = goals.map((x) => x || '')
-      if (s.step) persist(s)
-    }
-    if (s === cur) paint()
-  }, 650)
+  if (s.loading)
+    setTimeout(() => {
+      s.loading = false
+      if (s === cur) paint(false)
+    }, 500)
 }
-function goalFields(arr) {
+function goalError(p, i) {
+  const limit = groupLimits[groups.indexOf(p.group)]?.[i]
+  if (+p.goals[i] < 0) return 'Enter a positive value or clear this goal.'
+  return p.required?.[i] && limit && +p.goals[i] > limit
+    ? 'Above your daily upper limit of ' + fmt(limit) + ' ' + unit(i)
+    : ''
+}
+function showGoal(i) {
+  const el = $('#goal' + i)
+  el.closest('details').open = true
+  el.scrollIntoView({ block: 'center' })
+  const control = el.querySelector('[role=switch]') || el.querySelector('input')
+  control.focus({ preventScroll: true })
+}
+function openGoal(i) {
+  editProfile(2)
+  showGoal(i)
+}
+function goalFields(arr, p) {
+  function entry(t, i) {
+    const label = t + (i === sodium ? ' limit' : '') + ' (' + unit(i) + ')'
+    if (!p) return field(label, arr[i] || '', (v) => (arr[i] = v), 'number', 'min="0" class="short"')
+    p.required ??= []
+    p.editedGoals ??= []
+    function controls() {
+      const on = !!p.required[i]
+      return i !== sodium && +arr[i] > 0
+        ? btn(
+            'Required',
+            () => {
+              p.required[i] = !on
+              update()
+              $('#switch' + i + ' button').focus({ preventScroll: true })
+            },
+            'require-toggle',
+            'role="switch" aria-label="' + t + ' required" aria-checked="' + on + '"',
+          )
+        : ''
+    }
+    function update() {
+      $('#switch' + i).innerHTML = controls()
+      $('#goalError' + i).innerHTML = error(goalError(p, i))
+    }
+    return (
+      '<div class="goal" id="goal' +
+      i +
+      '">' +
+      field(
+        label,
+        arr[i] ?? '',
+        (v) => {
+          arr[i] = v
+          p.editedGoals[i] = true
+          if (!(+v > 0)) p.required[i] = false
+          update()
+        },
+        'number',
+        'min="0" step="any"',
+      ) +
+      '<div id="switch' +
+      i +
+      '">' +
+      controls() +
+      '</div><div class="goal-error" id="goalError' +
+      i +
+      '">' +
+      error(goalError(p, i)) +
+      '</div></div>'
+    )
+  }
   return list(['Vitamins', 'Minerals', 'Other'], (g, j) =>
     expand(
       g,
-      list(nutrients, (t, i) =>
-        (i < 12 ? 0 : i < 22 ? 1 : 2) !== j
-          ? ''
-          : field(
-              t + (i === 19 ? ' limit' : '') + ' (' + unit(i) + ')',
-              arr[i] || '',
-              (v) => (arr[i] = v),
-              'number',
-              'min="0" class="short"',
-            ),
-      ),
+      list(nutrients, (t, i) => ((i < 12 ? 0 : i < 22 ? 1 : 2) === j ? entry(t, i) : '')),
     ),
   )
 }

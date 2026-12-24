@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Sequence, Union
 
 from src.data_layer.models import MicronutrientProfile
 from src.llm.recovery_types import GapSpec, UnrecoverableReason
-from src.planning.micronutrient_policy import tau_from_profile, weekly_minimum_total
+from src.planning.micronutrient_policy import must_meet_targets, tau_from_profile, weekly_minimum_total
 from src.planning.phase0_models import MealSlot, PlanningRecipe, PlanningUserProfile
 from src.planning.phase2_constraints import _recipe_contains_excluded_ingredient
 from src.planning.phase3_feasibility import precompute_max_daily_achievable
@@ -110,8 +110,8 @@ def impossible_targets(profile: PlanningUserProfile) -> Optional[Dict[str, Any]]
 
 
 def nutrient_gaps(profile: PlanningUserProfile, pool: Sequence[PlanningRecipe], days: int) -> Dict[str, Dict[str, float]]:
-    """Per tracked nutrient: required horizon total vs the maximum the pool could reach."""
-    tracked = profile.micronutrient_targets or {}
+    """Per must-meet nutrient: required horizon total vs the maximum the pool could reach."""
+    tracked = must_meet_targets(profile)
     if not tracked:
         return {}
     slot_counts = {len(day) for day in profile.schedule}
@@ -211,7 +211,7 @@ def diagnose(
             kind="nutrient_gap",
             nutrient_min_per_recipe=need,
             meal_types=_meal_types_for_gap(profile, []),
-            explanation="Tracked micronutrient floors exceed what the pool can reach; a useful recipe must contribute at least the listed amount per serving.",
+            explanation="Must-meet micronutrient floors exceed what the pool can reach; a useful recipe must contribute at least the listed amount per serving.",
             **base,
         )
 

@@ -18,6 +18,7 @@ from src.data_layer.upper_limits import (
     DEMOGRAPHICS,
     default_micronutrient_goals,
     default_micronutrient_left_out,
+    upper_limits_for,
 )
 from src.mcp_server import models as mcp_models
 from src.mcp_server import tools as mcp_tools
@@ -35,7 +36,7 @@ def test_defaults_match_the_helpers_and_the_mcp_default(demographic):
     res = _get(demographic=demographic)
     assert res.status_code == 200, res.text
     body = res.json()
-    assert set(body) == {"demographic", "micronutrient_goals", "left_out", "micronutrient_weekly_min_fraction"}
+    assert set(body) == {"demographic", "micronutrient_goals", "left_out", "upper_limits", "micronutrient_weekly_min_fraction"}
     assert body["demographic"] == demographic
     assert body["micronutrient_goals"] == default_micronutrient_goals(demographic)
     assert body["left_out"] == list(default_micronutrient_left_out(demographic))
@@ -52,12 +53,22 @@ def test_defaults_match_the_helpers_and_the_mcp_default(demographic):
     assert list(left_out) == body["left_out"]
 
 
-def test_adult_male_leaves_out_vitamin_d_and_the_omegas():
+def test_adult_male_default_covers_every_nutrient():
     body = _get(demographic="adult_male").json()
-    assert body["left_out"] == ["vitamin_d_iu", "omega_3_g", "omega_6_g"]
-    assert len(body["micronutrient_goals"]) == 22
-    assert "vitamin_d_iu" not in body["micronutrient_goals"]
+    assert body["left_out"] == []
+    assert len(body["micronutrient_goals"]) == 25
+    assert body["micronutrient_goals"]["vitamin_d_iu"] == 600.0
     assert body["micronutrient_goals"]["vitamin_c_mg"] == 90.0
+
+
+@pytest.mark.parametrize("demographic", DEMOGRAPHICS)
+def test_upper_limits_are_the_ones_the_planner_enforces(demographic):
+    limits = _get(demographic=demographic).json()["upper_limits"]
+    enforced = upper_limits_for(demographic)
+    assert limits == {k: v for k, v in vars(enforced).items() if v is not None}
+    assert limits["iron_mg"] == 45.0
+    # No limit on food intake: absent, not null or 0.
+    assert not {"magnesium_mg", "b3_niacin_mg", "sodium_mg"} & set(limits)
 
 
 @pytest.mark.parametrize("params", [{"demographic": "teen_male"}, {}])

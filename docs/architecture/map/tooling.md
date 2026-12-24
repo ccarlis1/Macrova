@@ -19,7 +19,7 @@ All commands run from the repo root, except Flutter.
 ## How it works
 **Benchmark pipeline.** `evaluation/benchmark/scenarios.py` and `evaluation/benchmark/library.py` author the scenarios and recipes. `evaluation/benchmark/build.py` labels each scenario with `evaluation/benchmark/oracle.py::Oracle` and writes the committed `scenarios.json`, `recipes.json` and `recipe_tags.json`. `evaluation/harness/run_benchmark.py::run` sends each scenario down the /api/v1/plan path (`PlanRequest` validation → `src/api/server.py::_build_user_profile` → `convert_profile` → `plan_meals`). It uses stored per-serving nutrition by default and writes `evaluation/harness/results/results.json`. `evaluation/harness/compare.py` labels each scenario against `expected` and re-checks every returned plan (`evaluation/harness/compare.py::verify`). `evaluation/harness/probes.py` covers fully pinned days inside longer plans (cluster C3). `evaluation/harness/diff_results.py` compares the fresh `compare.json` with the one at a git ref, and maps every disagreement to a cluster parsed from `evaluation/reports/benchmark_failure_analysis.md` (`### C<n>.` headings, `**Scenarios:**` and `**Status:** fixed` lines). Counterfactual switches: `ALL_BATCHES=1`, `LIMIT=<n>`, `OUT=<path>`, `--nutrition computed`.
 
-**Baseline rules.** The committed `compare.json` is the baseline: 153/153 MATCH. Only `secs` may differ between runs, because the planner is deterministic. Ask before committing refreshed results.
+**Baseline rules.** The committed `compare.json` is the baseline: 165/165 MATCH. Only `secs` may differ between runs, because the planner is deterministic. Ask before committing refreshed results.
 
 **Hooks** (`.claude/settings.json`). Hooks are stdlib-only, fail open, and write only under .claude/.hook-state/, which is not gitignored.
 - SessionStart `.claude/hooks/session_health.py` reports interpreter vs CI, missing imports, absent runtime data, dirty user data and pre-existing OpenAPI drift. It never blocks.
@@ -47,7 +47,7 @@ All commands run from the repo root, except Flutter.
 
 ## Key types
 - `evaluation/benchmark/oracle.py::Oracle` — spec-v3 feasibility oracle. It imports nothing from `src/`.
-- `evaluation/benchmark/scenarios.json` — 153 scenarios with `expected` blocks. Generated; author changes in `evaluation/benchmark/scenarios.py`.
+- `evaluation/benchmark/scenarios.json` — 165 scenarios with `expected` blocks. Generated; author changes in `evaluation/benchmark/scenarios.py`.
 - `evaluation/harness/results/compare.json` — the baseline that `evaluation/harness/diff_results.py::load` reads through `git show`.
 - `evaluation/harness/compare.py::verify` — independent hard-constraint re-check of returned plans.
 - `evaluation/reports/benchmark_failure_analysis.md` — cluster registry, parsed by `evaluation/harness/diff_results.py::clusters`.
@@ -56,7 +56,7 @@ All commands run from the repo root, except Flutter.
 
 ## Invariants
 1. Backend tests run through `scripts/run_pytest.py` in .venv. Enforced by `scripts/_venv.py::ensure_requirements_installed`. Only AGENTS.md guards it; hooks and CI call `python -m pytest` directly.
-2. The benchmark stays at 153/153, and only timing changes. `evaluation/harness/diff_results.py::main` exits 1 on any verdict change, unmapped disagreement or reopened fixed cluster. Field-level equality is a manual check that ignores `secs`. Not in CI.
+2. The benchmark stays at 165/165, and only timing changes. `evaluation/harness/diff_results.py::main` exits 1 on any verdict change, unmapped disagreement or reopened fixed cluster. Field-level equality is a manual check that ignores `secs`. Not in CI.
 3. The oracle and scenarios are never edited to make results pass. `evaluation/benchmark/build.py` (`--check`) fails if a label disagrees with the oracle. Rule source: `.claude/skills/benchmark-audit/SKILL.md`.
 4. Tests never change committed or personal data. Enforced by `tests/conftest.py::_guard_committed_recipe_data` and `tests/conftest.py::_guard_personal_profile`.
 5. The OpenAPI snapshot matches the code, and changes are additive. Guarded by CI's `--check` and `.claude/hooks/check_contract.py`.

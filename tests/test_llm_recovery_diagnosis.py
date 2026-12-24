@@ -19,7 +19,7 @@ def P(slots=3, busy=4, excl=(), micro=None, carbs=200.0, required=None, kcal=180
                        required_tag_slugs=(required or {}).get(i)) for i in range(slots)]]
     return PlanningUserProfile(daily_calories=kcal, daily_protein_g=120.0, daily_fat_g=(50.0, 70.0), daily_carbs_g=carbs,
                                schedule=sched, excluded_ingredients=list(excl), liked_foods=[], pinned_assignments={},
-                               micronutrient_targets=micro or {}, max_daily_calories=ceiling)
+                               micronutrient_targets=micro or {}, micronutrient_must_meet=list(micro or {}), max_daily_calories=ceiling)
 
 
 def F(code="FM-1", report=None, stats=None):
@@ -74,6 +74,14 @@ def test_nutrient_gap_reports_per_recipe_minimum():
     out = diagnose(F("FM-4"), P(micro={"iron_mg": 18.0}), pool, 1)
     assert isinstance(out, GapSpec) and out.kind == "nutrient_gap"
     assert out.nutrient_min_per_recipe["iron_mg"] == 15.0  # 18 required - 3 reachable
+
+
+def test_soft_goal_shortfall_is_not_a_nutrient_gap():
+    pool = [R("a", iron=1.0), R("b", iron=1.0), R("c", iron=1.0), R("d", iron=1.0)]
+    profile = P(micro={"iron_mg": 18.0})
+    profile.micronutrient_must_meet = []
+    out = diagnose(F("FM-2"), profile, pool, 1)
+    assert isinstance(out, GapSpec) and out.kind == "macro_gap"
 
 
 def test_macro_gap_when_every_slot_has_candidates():

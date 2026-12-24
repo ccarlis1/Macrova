@@ -103,6 +103,7 @@ def test_plan_succeeds_and_echoes_the_requested_targets():
         "demographic": None,
         "micronutrient_goals": None,
         "micronutrient_weekly_min_fraction": None,
+        "micronutrient_must_meet": [],
     }
     assert [d["day"] for d in out["days"]] == [1, 2, 3]
     for day in out["days"]:
@@ -173,11 +174,23 @@ def test_full_schedule_reports_where_a_day_fails():
 
 
 def test_demographic_sets_micronutrient_targets():
-    # These recipes can't reach every RDI, so the plan fails and says which nutrients fall short.
-    result = _plan(days=2, targets={**TARGETS, "demographic": "adult_female"})
+    # These recipes can't reach every RDI. The goals are soft, so the plan succeeds and says which fall short.
+    out = _plan(days=2, targets={**TARGETS, "demographic": "adult_female"}).structured_content
+    assert out["requested_targets"]["demographic"] == "adult_female"
+    assert out["status"] == "success", out["failure"]
+    vitamin_e = out["weekly_micronutrients"]["Vitamin E (mg)"]
+    assert (vitamin_e["met"], vitamin_e["must_meet"]) == (False, False)
+    below = [w for w in out["warnings"] if w.startswith("Below the full goal over the plan: ")]
+    assert len(below) == 1 and "Vitamin E (mg) " in below[0]
+    assert not any(w.endswith("_mg") for w in out["warnings"])  # no raw nutrient keys
+
+
+def test_must_meet_nutrient_out_of_reach_fails_and_is_named():
+    result = _plan(
+        days=2, targets={**TARGETS, "demographic": "adult_female", "micronutrient_must_meet": ["vitamin_e_mg"]}
+    )
     assert result.is_error is False
     out = result.structured_content
-    assert out["requested_targets"]["demographic"] == "adult_female"
     assert out["status"] == "failed"
     # Vitamin D was named here until DATA-2 corrected its ~40x inflation: the
     # salmon, tuna and egg recipes then sat above the 4,000 IU UL and were lost.
@@ -189,8 +202,8 @@ def test_weekly_micronutrients_use_plain_names():
     out = {"daily_plans": [{"totals": {"micronutrients": {"iron_mg": 20.0}}}, {"totals": {"micronutrients": {"iron_mg": 17.0}}}]}
     goals = {"iron_mg": 18.0, "vitamin_c_mg": 75.0}
     progress = tools._weekly_micronutrients(out, goals, days=2)
-    assert progress["Iron (mg)"].model_dump() == {"total": 37.0, "target": 36.0, "minimum": 36.0, "met": True}
-    assert progress["Vitamin C (mg)"].model_dump() == {"total": 0.0, "target": 150.0, "minimum": 150.0, "met": False}
+    assert progress["Iron (mg)"].model_dump() == {"total": 37.0, "target": 36.0, "minimum": 36.0, "met": True, "must_meet": False}
+    assert progress["Vitamin C (mg)"].model_dump() == {"total": 0.0, "target": 150.0, "minimum": 150.0, "met": False, "must_meet": False}
     assert all("_" not in name for name in progress)
 
 
@@ -294,25 +307,25 @@ def _sample_plan(targets: Dict[str, Any], days: int = 7, **arguments):
 
 
 def test_sample_recipes_with_demographic_default_plan_seven_days():
-    """Failed before BE-20: all 25 RDIs at τ = 1.0 (FM-4)."""
+    """All 25 RDIs. Failed with FM-4 while every goal was a hard floor."""
     result = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male"})
     assert result.is_error is False
     out = result.structured_content
     assert out["status"] == "success", out["failure"]
     assert len(out["days"]) == 7
-    assert "Omega-3 (ALA) (g)" not in out["weekly_micronutrients"]
-    assert "Vitamin D (IU)" not in out["weekly_micronutrients"]
+    assert len(out["weekly_micronutrients"]) == 25
+    assert not any("left out" in w or "leave out" in w for w in out["warnings"])
+    assert "Vitamin D (IU)" in out["weekly_micronutrients"]
     assert "Vitamin C (mg)" in out["weekly_micronutrients"]
 
 
 def test_default_warning_names_left_out_nutrients_and_the_override():
-    out = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male"}).structured_content
+    out = _sample_plan({**DEMO_TARGETS, "demographic": "pregnancy"}).structured_content
     warning = out["warnings"][0]
-    assert warning.startswith("The default micronutrient goals for adult_male leave out ")
-    assert "the bundled sample recipes can't meet them" in warning
-    assert "Vitamin D (IU), Omega-3 (ALA) (g) and Omega-6 (linoleic acid) (g)" in warning
+    assert warning.startswith("The default micronutrient goals for pregnancy leave out Vitamin E (mg)")
+    assert "the bundled sample recipes can't meet it" in warning
     assert "targets.micronutrient_goals" in warning
-    assert '"vitamin_d_iu": <daily amount>, "omega_3_g": <daily amount>' in warning
+    assert '"vitamin_e_mg": <daily amount>' in warning
 
 
 @pytest.mark.parametrize("goals", [{}, {"iron_mg": 8}])
@@ -327,15 +340,15 @@ def test_no_left_out_warning_without_a_demographic():
 
 
 def test_override_restores_a_left_out_nutrient():
-    targets = models.Targets(**DEMO_TARGETS, demographic="adult_male", micronutrient_goals={"omega_3_g": 1.6})
+    targets = models.Targets(**DEMO_TARGETS, demographic="pregnancy", micronutrient_goals={"vitamin_e_mg": 15})
     goals, left_out = tools._micronutrient_goals(targets)
-    assert goals["omega_3_g"] == 1.6
-    assert goals["vitamin_c_mg"] == 90.0  # the rest of the default stays
+    assert goals["vitamin_e_mg"] == 15.0
+    assert goals["vitamin_c_mg"] == 85.0  # the rest of the default stays
     assert left_out == ()
-    out = _sample_plan(
-        {**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": {"omega_3_g": 1.6}}, days=2
-    ).structured_content
-    # The sample recipes can't meet omega-3 at the full target; the failure says so.
+    omega = {**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": {"omega_3_g": 1.6}}
+    assert _sample_plan(omega, days=2).structured_content["status"] == "success"
+    out = _sample_plan({**omega, "micronutrient_must_meet": ["omega_3_g"]}, days=2).structured_content
+    # The sample recipes can't meet omega-3 at the full target; as a must-meet, the failure says so.
     assert out["status"] != "success"
     assert "omega" in out["failure"]["explanation"].lower()
 
@@ -428,26 +441,35 @@ def _targets(**extra) -> models.Targets:
 def test_goal_above_the_daily_upper_limit_is_an_error():
     """tau × goal above the daily UL can never be met (adult iron UL is 45 mg)."""
     with pytest.raises(tools.InputError) as err:
-        tools._micronutrient_goals(_targets(demographic="adult_male", micronutrient_goals={"iron_mg": 100}))
+        tools._micronutrient_goals(_targets(demographic="adult_male", micronutrient_goals={"iron_mg": 100}, micronutrient_must_meet=["iron_mg"]))
     message = str(err.value)
     for part in ("Iron (mg)", "iron_mg", "100", "1.0", "45"):
         assert part in message, (part, message)
     # Through the tool it's a plain-language error, not a failed plan.
-    result = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": {"iron_mg": 100}}, days=1)
+    targets = {**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": {"iron_mg": 100}}
+    result = _sample_plan({**targets, "micronutrient_must_meet": ["iron_mg"]}, days=1)
     assert result.is_error is True
     assert "upper limit" in result.content[0].text
+    # As a soft goal it can't fail the plan, so it isn't rejected.
+    assert _sample_plan(targets, days=1).is_error is False
+
+
+def test_must_meet_without_a_goal_is_an_error():
+    result = _plan(days=1, targets={**TARGETS, "micronutrient_must_meet": ["iron_mg"]})
+    assert result.is_error is True
+    assert "'iron_mg'" in result.content[0].text and "without a goal" in result.content[0].text
 
 
 def test_goal_under_the_upper_limit_after_tau_is_allowed():
     goals, _ = tools._micronutrient_goals(
-        _targets(demographic="adult_male", micronutrient_goals={"iron_mg": 100}, micronutrient_weekly_min_fraction=0.4)
+        _targets(demographic="adult_male", micronutrient_goals={"iron_mg": 100}, micronutrient_must_meet=["iron_mg"], micronutrient_weekly_min_fraction=0.4)
     )
     assert goals["iron_mg"] == 100.0  # 0.4 × 100 = 40 mg ≤ 45 mg
 
 
 def test_null_upper_limit_and_no_demographic_skip_the_check():
     # Magnesium's UL is null (supplement-only); without a demographic there are no ULs.
-    goals, _ = tools._micronutrient_goals(_targets(demographic="adult_male", micronutrient_goals={"magnesium_mg": 5000}))
+    goals, _ = tools._micronutrient_goals(_targets(demographic="adult_male", micronutrient_goals={"magnesium_mg": 5000}, micronutrient_must_meet=["magnesium_mg"]))
     assert goals["magnesium_mg"] == 5000.0
     goals, _ = tools._micronutrient_goals(_targets(micronutrient_goals={"iron_mg": 100}))
     assert goals == {"iron_mg": 100.0}
@@ -465,18 +487,23 @@ def test_weekly_progress_is_met_at_the_tau_minimum():
     """Failed before: met compared against the full target, ignoring tau."""
     out = {"daily_plans": [{"totals": {"micronutrients": {"iron_mg": 10.0}}}, {"totals": {"micronutrients": {"iron_mg": 9.0}}}]}
     progress = tools._weekly_micronutrients(out, {"iron_mg": 18.0, "vitamin_c_mg": 75.0}, days=2, tau=0.5)
-    assert progress["Iron (mg)"].model_dump() == {"total": 19.0, "target": 36.0, "minimum": 18.0, "met": True}
-    assert progress["Vitamin C (mg)"].model_dump() == {"total": 0.0, "target": 150.0, "minimum": 75.0, "met": False}
+    assert progress["Iron (mg)"].model_dump() == {"total": 19.0, "target": 36.0, "minimum": 18.0, "met": True, "must_meet": False}
+    assert progress["Vitamin C (mg)"].model_dump() == {"total": 0.0, "target": 150.0, "minimum": 75.0, "met": False, "must_meet": False}
 
 
 def test_successful_low_tau_plan_reports_every_goal_met():
-    result = _sample_plan({**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_weekly_min_fraction": 0.5}, days=3)
+    # Without the three goals these recipes can't fully reach.
+    left_out = {"vitamin_d_iu": 0, "omega_3_g": 0, "omega_6_g": 0}
+    targets = {**DEMO_TARGETS, "demographic": "adult_male", "micronutrient_goals": left_out}
+    result = _sample_plan({**targets, "micronutrient_weekly_min_fraction": 0.5}, days=3)
     out = result.structured_content
     assert out["status"] == "success", out["failure"]
     assert out["weekly_micronutrients"]
     for name, progress in out["weekly_micronutrients"].items():
         assert progress["met"] is True, name
-        assert progress["minimum"] == pytest.approx(0.5 * progress["target"], abs=0.1), name
+        # Sodium is a limit, so it has no minimum.
+        expected = 0.0 if name == "Sodium (mg)" else 0.5 * progress["target"]
+        assert progress["minimum"] == pytest.approx(expected, abs=0.1), name
     assert "Below" not in result.content[0].text
 
 
@@ -498,14 +525,13 @@ def test_goal_order_follows_nutrient_keys_not_json_order():
 
 
 def test_left_out_warning_names_sample_recipes_only_when_they_are_used():
-    out = _plan(days=1, targets={**TARGETS, "demographic": "adult_male"}).structured_content
+    out = _plan(days=1, targets={**TARGETS, "demographic": "pregnancy"}).structured_content
     (warning,) = [w for w in out["warnings"] if "targets.micronutrient_goals" in w]
     assert "sample recipes" not in warning
     assert (
-        "Vitamin D (IU), Omega-3 (ALA) (g) and Omega-6 (linoleic acid) (g) were left out of the default goals"
-        " for adult_male" in warning
+        "Vitamin E (mg) was left out of the default goals for pregnancy" in warning
     )
-    assert "To plan for them anyway, add them to targets.micronutrient_goals" in warning
+    assert "To plan for it anyway, add it to targets.micronutrient_goals" in warning
     assert tools._left_out_warning("adult_male", (), use_sample_recipes=False) is None
 
 

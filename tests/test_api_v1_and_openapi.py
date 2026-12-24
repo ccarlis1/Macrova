@@ -232,7 +232,7 @@ def test_openapi_micronutrient_defaults_contract():
     bad = get["responses"]["400"]["content"]["application/json"]["schema"]
     assert _schema_ref_name(bad) == "ApiErrorResponse"
     model = _openapi_components()["MicronutrientDefaultsResponse"]
-    expected = {"demographic", "micronutrient_goals", "left_out", "micronutrient_weekly_min_fraction"}
+    expected = {"demographic", "micronutrient_goals", "left_out", "upper_limits", "micronutrient_weekly_min_fraction"}
     assert set(model["properties"]) == expected
     assert set(model["required"]) == expected
     assert all(model["properties"][name].get("description") for name in expected)

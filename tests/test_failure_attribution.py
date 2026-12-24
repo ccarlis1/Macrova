@@ -65,6 +65,7 @@ def _profile(
         # Pins are (day_1based, slot_index) per convert_profile / phase1.
         pinned_assignments=pins or {},
         micronutrient_targets=micronutrient_targets or {},
+        micronutrient_must_meet=list(micronutrient_targets or {}),  # these tests cover hard floors
         enable_primary_carb_downscaling=enable_carb_scaling,
     )
 

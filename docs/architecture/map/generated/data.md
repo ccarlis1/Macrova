@@ -24,7 +24,7 @@ Area `data` · prefixes: `src/data_layer/`, `src/nutrition/`, `src/ingestion/`, 
 - **`src/data_layer/models.py`** — Data models for the nutrition agent.
   - classes: Ingredient, IngredientInput, MicronutrientProfile, NutritionProfile, ProfilePin, Recipe, UpperLimits, UserProfile, ValidatedIngredient
   - imports: src.models.schedule
-  - imported by: src.api.server, src.data_layer.recipe_db, src.data_layer.upper_limits, src.data_layer.user_profile, src.ingestion.ingredient_cache, src.ingestion.ingredient_validator, src.ingestion.nutrient_mapper, src.llm.recipe_tagger, src.llm.recipe_validator, src.llm.recovery_diagnosis, src.llm.repository, src.llm.tag_filtering_service, src.llm.types, src.mcp_server.indexing, src.mcp_server.tools, src.nutrition.calculator, src.output.formatters, src.planning.converters, src.planning.failure_attribution, src.planning.orchestrator, src.planning.phase0_models, src.planning.phase1_state, src.planning.phase2_constraints, src.planning.phase3_feasibility, src.planning.phase6_candidates, src.planning.phase7_search, src.planning.phase9_carb_scaling, src.planning.planner · tests: 63 · tooling: 6
+  - imported by: src.api.server, src.data_layer.recipe_db, src.data_layer.upper_limits, src.data_layer.user_profile, src.ingestion.ingredient_cache, src.ingestion.ingredient_validator, src.ingestion.nutrient_mapper, src.llm.recipe_tagger, src.llm.recipe_validator, src.llm.recovery_diagnosis, src.llm.repository, src.llm.tag_filtering_service, src.llm.types, src.mcp_server.indexing, src.mcp_server.tools, src.nutrition.calculator, src.output.formatters, src.planning.converters, src.planning.coverage_swaps, src.planning.failure_attribution, src.planning.orchestrator, src.planning.phase0_models, src.planning.phase1_state, src.planning.phase2_constraints, src.planning.phase3_feasibility, src.planning.phase6_candidates, src.planning.phase7_search, src.planning.phase9_carb_scaling, src.planning.planner · tests: 64 · tooling: 6
 - **`src/data_layer/nutrition_db.py`** — Nutrition database for loading nutrition data from JSON.
   - classes: NutritionDB
   - imports: src.data_layer.ingredient_db
@@ -44,7 +44,7 @@ Area `data` · prefixes: `src/data_layer/`, `src/nutrition/`, `src/ingestion/`, 
 - **`src/data_layer/user_profile.py`** — User profile loader and helpers for planning input mapping.
   - classes: PlannerConfigMappingError, UserProfileLoader; functions: clear_all_profile_pins, clear_profile_pin, load_normalized_profile_schedule_days, load_profile_pins, persist_profile_schedule_days, planner_config_interpretation_report, upsert_profile_pin, user_profile_from_planner_config
   - imports: src.data_layer.macro_targets, src.data_layer.models, src.data_layer.upper_limits, src.llm.schemas, src.models.legacy_schedule_migration, src.models.schedule, src.planning.converters, src.planning.micronutrient_policy
-  - imported by: src.api.error_mapping, src.api.server, src.cli, src.planning.orchestrator · tests: 7 · tooling: 5
+  - imported by: src.api.error_mapping, src.api.server, src.cli, src.planning.orchestrator · tests: 8 · tooling: 5
 
 ## `src/ingestion/`
 

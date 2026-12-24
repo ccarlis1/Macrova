@@ -323,6 +323,17 @@ class UserProfileLoader:
                 continue
             daily_micro[key] = float(val)
 
+        # Nutrients whose weekly floor is hard; every other goal is soft.
+        must_meet = []
+        for key in data.get("micronutrient_must_meet") or []:
+            if daily_micro.get(str(key), 0.0) <= 0:
+                print(
+                    f"Warning: micronutrient_must_meet '{key}' has no goal in micronutrient_goals, skipping",
+                    file=sys.stderr,
+                )
+                continue
+            must_meet.append(str(key))
+
         return UserProfile(
             daily_calories=daily_calories,
             daily_protein_g=daily_protein_g,
@@ -335,6 +346,7 @@ class UserProfileLoader:
             max_daily_calories=max_daily_calories,
             daily_micronutrient_targets=daily_micro or None,
             micronutrient_weekly_min_fraction=micronutrient_weekly_min_fraction,
+            micronutrient_must_meet=must_meet or None,
             schedule_days=schedule_days,
             pins=load_profile_pins(yaml_path=self.yaml_path),
             demographic=_profile_demographic(data.get("demographic")),

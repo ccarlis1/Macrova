@@ -8,7 +8,8 @@ Pins today's outcome so a change is noticed (README → Close-out results, row 2
 - with the default goals from GET /api/v1/micronutrient_defaults → success, for each of the
   four demographics (its own defaults and ULs). After DATA-2 this was partial / FM-5 (search
   budget) for adult_male: the 600 IU/day vitamin D floor bound. Owner decision 2026-11-15
-  (D-A option 4): the default leaves vitamin D out, and the plan warns it is left out.
+  (D-A option 4): the default left vitamin D out. Goals are soft since 2026-12-23, so vitamin D
+  and the omegas are back in the default and a shortfall no longer fails the plan.
 """
 
 from __future__ import annotations
@@ -62,7 +63,7 @@ def test_all_starters_adult_male_without_goals_succeeds(client):
 @pytest.mark.parametrize("demographic", ["adult_male", "adult_female", "pregnancy", "lactation"])
 def test_all_starters_with_each_demographics_default_goals_succeeds(client, demographic):
     defaults = client.get("/api/v1/micronutrient_defaults", params={"demographic": demographic}).json()
-    assert "vitamin_d_iu" in defaults["left_out"]
+    assert {"vitamin_d_iu", "omega_3_g", "omega_6_g"} <= set(defaults["micronutrient_goals"])
     body = client.post(
         "/api/v1/plan",
         json={

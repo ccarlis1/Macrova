@@ -19,33 +19,33 @@ Map<String, dynamic> _json(String name) =>
 void main() {
   group('MicronutrientDefaults DTO', () {
     test(
-        'Given the captured adult_male default, Then 22 goals, vitamin D and '
-        'omega-3/6 left out and tau 1.0 parse', () {
+        'Given the captured adult_male default, Then all 25 goals, '
+        'nothing left out and tau 1.0 parse', () {
       final d = MicronutrientDefaults.fromJson(
         _json('micronutrient_defaults_adult_male.json'),
       );
 
       expect(d.demographic, 'adult_male');
-      expect(d.goals, hasLength(22));
+      expect(d.goals, hasLength(25));
       expect(d.goals['vitamin_c_mg'], 90.0);
       expect(d.goals['b1_thiamine_mg'], 1.2);
       expect(d.goals['fiber_g'], 38.0);
-      expect(d.goals.containsKey('omega_3_g'), isFalse);
-      expect(d.goals.containsKey('vitamin_d_iu'), isFalse);
-      expect(d.leftOut, ['vitamin_d_iu', 'omega_3_g', 'omega_6_g']);
+      expect(d.goals['omega_3_g'], 1.6);
+      expect(d.goals['vitamin_d_iu'], 600.0);
+      expect(d.leftOut, isEmpty);
       expect(d.weeklyMinFraction, 1.0);
     });
 
-    test('Given the captured pregnancy default, Then vitamin E is left out too',
+    test('Given the captured pregnancy default, Then only vitamin E is left out',
         () {
       final d = MicronutrientDefaults.fromJson(
         _json('micronutrient_defaults_pregnancy.json'),
       );
       expect(d.demographic, 'pregnancy');
-      expect(d.goals, hasLength(21));
+      expect(d.goals, hasLength(24));
       expect(
         d.leftOut,
-        ['vitamin_d_iu', 'vitamin_e_mg', 'omega_3_g', 'omega_6_g'],
+        ['vitamin_e_mg'],
       );
       expect(d.goals.containsKey('vitamin_e_mg'), isFalse);
     });

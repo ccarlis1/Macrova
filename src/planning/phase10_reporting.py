@@ -12,6 +12,8 @@ from src.planning.phase0_models import Assignment, DailyTracker, PlanningUserPro
 from src.planning.micronutrient_policy import (
     MICRONUTRIENT_EPSILON,
     sodium_weekly_advisory_max_mg,
+    goals_to_reach,
+    must_meet_targets,
     tau_from_profile,
     weekly_minimum_total,
 )
@@ -47,7 +49,7 @@ _FIX_HINTS: Dict[str, str] = {
         "Widen the macro ranges or add recipes that fit."
     ),
     "FM-3": "A pinned meal conflicts with planning rules. Change the pin, pick a compatible recipe, or relax constraints.",
-    "FM-4": "Weekly micronutrient targets cannot be met. Lower tracked goals, add richer recipes, or relax filters.",
+    "FM-4": "Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.",
     "FM-5": "Planning hit the attempt limit. Simplify the schedule, widen macro targets, or reduce constraints.",
     "FM-TAG-EMPTY": "No recipes match tag `{missing_tag}`. Add one or relax constraints.",
     "FM-BATCH-CONFLICT": "Batch locks conflict for this slot. Remove one lock so only one batch assignment remains.",
@@ -530,7 +532,7 @@ def _deficient_nutrients_list(
     """
     from src.planning.phase0_models import micronutrient_profile_to_dict
 
-    tracked = profile.micronutrient_targets
+    tracked = must_meet_targets(profile)
     if not tracked:
         return []
     micro = micronutrient_profile_to_dict(getattr(weekly_tracker.weekly_totals, "micronutrients", None))
@@ -617,11 +619,14 @@ def build_micronutrient_soft_deficit_warning(
     profile: PlanningUserProfile,
     D: int,
 ) -> List[Dict[str, Any]]:
-    """When τ < 1, list nutrients that meet τ-floor but sit below full prorated RDI (transparency)."""
+    """List every tracked nutrient below its full prorated goal. Spec Section 6.6.
+
+    ``min_req`` is the floor the planner enforced: τ × goal for a must-meet nutrient,
+    0 for a soft one. Sodium is a limit, so it is listed only when must-meet.
+    """
+    must_meet = must_meet_targets(profile)
     tau = tau_from_profile(profile)
-    if tau >= 1.0 - MICRONUTRIENT_EPSILON:
-        return []
-    tracked = profile.micronutrient_targets
+    tracked = goals_to_reach(profile)
     if not tracked:
         return []
     from src.planning.phase0_models import micronutrient_profile_to_dict
@@ -631,7 +636,7 @@ def build_micronutrient_soft_deficit_warning(
     for n, daily_rdi in tracked.items():
         if daily_rdi <= 0:
             continue
-        min_req = weekly_minimum_total(daily_rdi, D, tau)
+        min_req = weekly_minimum_total(must_meet.get(n, 0.0), D, tau)
         full_req = weekly_minimum_total(daily_rdi, D, 1.0)
         achieved = micro.get(n, 0.0)
         if achieved < min_req - MICRONUTRIENT_EPSILON:
@@ -645,6 +650,7 @@ def build_micronutrient_soft_deficit_warning(
             "min_req": min_req,
             "full_req": full_req,
             "fraction_of_full": frac,
+            "must_meet": n in must_meet,
         })
     return out
 

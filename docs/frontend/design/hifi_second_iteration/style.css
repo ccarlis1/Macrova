@@ -963,3 +963,28 @@ button:focus-visible {
   margin: 0;
   height: 44px;
 }
+
+.goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px;
+  align-items: end;
+  column-gap: 12px;
+}
+.goal .field { margin: 14px 0 0 }
+.goal-error { grid-column: 1 / -1 }
+.require-toggle { font-size: 14px; width: 100%; justify-content: space-between }
+.require-toggle::after {
+  content: '';
+  width: 39px;
+  height: 24px;
+  background: radial-gradient(circle at 12px center, white 8px, transparent 9px), var(--sub);
+  border-radius: 15px;
+}
+.require-toggle[aria-checked=true]::after {
+  background: radial-gradient(circle at 27px center, white 8px, transparent 9px), var(--red);
+}
+.plan-micro .row { gap: 6px; align-items: baseline }
+.plan-micro b { text-align: right; font-size: 13px }
+.plan-micro small { display: block; color: var(--ink) }
+.advice { text-align: left; color: var(--ink); justify-content: space-between; width: 100%; padding: 10px 0 }
+.advice svg { transform: rotate(180deg) }

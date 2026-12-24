@@ -96,8 +96,7 @@ void main() {
 
   testWidgets(
       'Given a new user, When Adult Male is picked, Then the fields show its '
-      'default goals and tau, and the left-out line names Vitamin D, Omega-3 '
-      'and Omega-6',
+      'default goals and tau, with nothing left out',
       (tester) async {
     final server = FakeMicronutrientDefaultsServer();
     final profile = server.provider();
@@ -111,17 +110,16 @@ void main() {
     expect(_field(tester, 'b1_thiamine_mg'), '1.2');
     expect(_field(tester, 'copper_mg'), '0.9');
     expect(_field(tester, 'fiber_g'), '38');
-    expect(_field(tester, 'vitamin_d_iu'), '');
-    expect(_field(tester, 'omega_3_g'), '');
-    expect(_field(tester, 'omega_6_g'), '');
+    expect(_field(tester, 'vitamin_d_iu'), '600');
+    expect(_field(tester, 'omega_3_g'), '1.6');
+    expect(_field(tester, 'omega_6_g'), '17');
     expect(_tau(tester), '1');
 
     final line = tester
         .widget<Text>(find.byKey(ProfileScreen.microDefaultsLeftOutKey))
         .data!;
     expect(line, contains('Adult Male (19-50)'));
-    expect(line, contains('Left out: Vitamin D, Omega-3, Omega-6'));
-    expect(line, contains('enter a value'));
+    expect(line, isNot(contains('Left out')));
 
     // Nothing is stored until the user saves.
     expect(profile.profile.demographicGroup, '');
@@ -130,7 +128,7 @@ void main() {
   });
 
   testWidgets(
-      'Given Pregnancy, Then the left-out line also names Vitamin E and its '
+      'Given Pregnancy, Then the left-out line names only Vitamin E and its '
       'field starts empty', (tester) async {
     final server = FakeMicronutrientDefaultsServer();
     await _pumpProfile(tester, server.provider());
@@ -142,7 +140,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(ProfileScreen.microDefaultsLeftOutKey))
           .data,
-      contains('Left out: Vitamin D, Vitamin E, Omega-3, Omega-6'),
+      contains('Left out: Vitamin E, because'),
     );
   });
 
@@ -161,7 +159,7 @@ void main() {
     );
     await tester.enterText(
       find.byKey(ProfileScreen.microFieldKey('omega_3_g')),
-      '1.6',
+      '2.5',
     );
     await _saveProfile(tester);
 
@@ -215,7 +213,7 @@ void main() {
           in (defaults['micronutrient_goals'] as Map<String, dynamic>).entries)
         e.key: (e.value as num).toDouble(),
       'vitamin_c_mg': 120,
-      'omega_3_g': 1.6,
+      'omega_3_g': 2.5,
     };
     final request = requests.single;
     expect(request.micronutrientGoals, expected);
@@ -223,8 +221,6 @@ void main() {
     expect(request.demographic, 'adult_male');
     final json = request.toJson();
     expect(json['micronutrient_goals'], expected);
-    expect(
-        (json['micronutrient_goals'] as Map).containsKey('omega_6_g'), isFalse);
   });
 
   testWidgets(
@@ -251,6 +247,34 @@ void main() {
     expect(_field(tester, 'b1_thiamine_mg'), '');
     expect(_tau(tester), '0.8');
     expect(find.byKey(ProfileScreen.microDefaultsLeftOutKey), findsNothing);
+  });
+
+  testWidgets(
+      'Given goals, When one is flagged must-meet and saved, Then only that '
+      'key is stored, and clearing its goal drops it', (tester) async {
+    final profile = await _savedUser(
+      FakeMicronutrientDefaultsServer(),
+      microGoals: const {'vitamin_c_mg': 75, 'iron_mg': 18},
+    );
+    await _pumpProfile(tester, profile);
+
+    IconButton flag(String key) => tester
+        .widget<IconButton>(find.byKey(ProfileScreen.microMustMeetKey(key)));
+    expect(flag('iron_mg').isSelected, isFalse);
+    expect(find.byKey(ProfileScreen.microMustMeetKey('zinc_mg')),
+        findsNothing); // no goal, nothing to require
+
+    await tester.tap(find.byKey(ProfileScreen.microMustMeetKey('iron_mg')));
+    await tester.pump();
+    expect(flag('iron_mg').isSelected, isTrue);
+    await _saveProfile(tester);
+    expect(profile.profile.micronutrientMustMeet, ['iron_mg']);
+
+    await tester.enterText(
+        find.byKey(ProfileScreen.microFieldKey('iron_mg')), '');
+    await tester.pump();
+    await _saveProfile(tester);
+    expect(profile.profile.micronutrientMustMeet, isEmpty);
   });
 
   testWidgets(

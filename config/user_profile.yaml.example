@@ -32,7 +32,7 @@ nutrition_goals:
   # When set, plans exceeding this are rejected. Uncomment to enable:
   # max_daily_calories: 2200
 
-  # τ: fraction of prorated weekly micronutrient RDI required (tracked nutrients only). 1.0 = strict; below relaxes the weekly floor.
+  # τ: fraction of the prorated weekly goal required, for nutrients in micronutrient_must_meet only. 1.0 = strict; below relaxes the weekly floor.
   # 1.0 is the new-user default (Sprint 2 D-A); lower it here if you want looser weekly floors.
   micronutrient_weekly_min_fraction: 1.0
 
@@ -72,18 +72,14 @@ preferences:
 
 demographic: "adult_male"
 
-# Daily micronutrient goals, met as weekly totals (daily × days × τ).
-# This is the new-user default for adult_male (Sprint 2 D-A): every recommended daily intake
-# in data/reference/rdi_by_demographic.json except vitamin_d_iu, omega_3_g and omega_6_g, which
-# the bundled starter recipes can't meet at τ = 1.0 at every new-user target. It's a starting
-# point: change, remove or add any value. To track the left-out ones, add for example:
-#   vitamin_d_iu: 600
-#   omega_3_g: 1.6
-#   omega_6_g: 17
+# Daily micronutrient goals, compared as totals over the plan (daily × days).
+# This is the new-user default for adult_male: every recommended daily intake in
+# data/reference/rdi_by_demographic.json. It's a starting point: change, remove or add any value.
 # The default is defined once, in src/data_layer/upper_limits.py (default_micronutrient_goals).
 micronutrient_goals:
   vitamin_a_ug: 900
   vitamin_c_mg: 90
+  vitamin_d_iu: 600
   vitamin_e_mg: 15
   vitamin_k_ug: 120
   b1_thiamine_mg: 1.2
@@ -104,3 +100,11 @@ micronutrient_goals:
   sodium_mg: 1500
   zinc_mg: 11
   fiber_g: 38
+  omega_3_g: 1.6
+  omega_6_g: 17
+
+# Goals above are soft: the planner aims for them and reports any shortfall. List the ones a
+# plan has to reach here, and it fails instead of falling short. For example:
+# micronutrient_must_meet:
+#   - iron_mg
+micronutrient_must_meet: []

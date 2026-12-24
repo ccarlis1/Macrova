@@ -376,6 +376,7 @@ def convert_profile(
         pinned_assignments=pinned_assignments,
         micronutrient_targets=micronutrient_targets,
         micronutrient_weekly_min_fraction=user_profile.micronutrient_weekly_min_fraction,
+        micronutrient_must_meet=list(user_profile.micronutrient_must_meet or []),
         activity_schedule={},
         workout_after_meal_indices_by_day=workout_after_meal_indices_by_day,
         enable_primary_carb_downscaling=False,

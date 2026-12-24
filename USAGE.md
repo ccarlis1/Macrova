@@ -25,7 +25,7 @@ Make sure you have:
 python3 plan_meals.py --days 3
 ```
 
-The example profile plans 1, 3 and 7 days on the bundled recipes. Micronutrient goals are met over the whole plan, so a 1-day plan (the default) must meet every daily goal in that one day; if a short plan fails on your own goals or recipes, plan more days, or lower or remove goals in your profile.
+The example profile plans 1, 3 and 7 days on the bundled recipes. Micronutrient goals are met over the whole plan. They are targets: the plan gets as close as it can and lists any shortfall. Goals listed under `micronutrient_must_meet` in your profile are required, and the plan fails if it can't reach them; plan more days, lower the goal, or take it off that list.
 
 **Save output to file:**
 ```bash

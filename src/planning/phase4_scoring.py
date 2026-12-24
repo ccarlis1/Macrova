@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Protocol, Set
 
+from src.planning.micronutrient_policy import goals_to_reach
 from src.planning.phase0_models import (
     DailyTracker,
     MealSlot,
@@ -115,7 +116,7 @@ def _deficit_high_tags(
     profile: PlanningUserProfile,
     day_index: int,
 ) -> Set[str]:
-    tracked = profile.micronutrient_targets
+    tracked = goals_to_reach(profile)
     if not tracked:
         return set()
     tracker = get_daily_tracker(state, day_index)
@@ -124,13 +125,18 @@ def _deficit_high_tags(
     days_left = w.days_remaining if w.days_remaining > 0 else 1
     carryover = w.carryover_needs
     out: Set[str] = set()
-    for nutrient, target in tracked.items():
+    for nutrient, target in sorted(tracked.items()):
         if target <= 0:
             continue
         adjusted = adjusted_daily_target(target, carryover.get(nutrient, 0.0), days_left)
         if consumed.get(nutrient, 0.0) < adjusted:
             out |= _high_tag_candidates(nutrient)
     return out
+
+
+def preferred_slot_tag_matches(recipe: RecipeLike, slot: MealSlot) -> int:
+    """How many of the slot's own preferred tags the recipe carries."""
+    return len(_normalize_tag_set(getattr(slot, "preferred_tag_slugs", None)) & _recipe_tag_set(recipe))
 
 
 def preferred_match_count(
@@ -294,7 +300,7 @@ def micronutrient_match(
     profile: PlanningUserProfile,
 ) -> float:
     """8.4 Micronutrient Match: nutrients_still_needed, carryover; priority to largest gaps. [0, 100]."""
-    tracked = profile.micronutrient_targets
+    tracked = goals_to_reach(profile)
     if not tracked:
         return 50.0
 

@@ -31,7 +31,7 @@ After copying the example config and data files (see below), run:
 python3 plan_meals.py --days 3
 ```
 
-This uses the bundled ingredient database (no API key). The example profile plans 1, 3 and 7 days on the bundled recipes. Micronutrient goals are met over the whole plan, so in a 1-day plan (the CLI default) that one day must meet every daily goal on its own; if a short plan fails on your own goals or recipes, plan more days, or lower or remove goals in your profile. For USDA API mode, see [USAGE.md](USAGE.md#api-mode-setup).
+This uses the bundled ingredient database (no API key). The example profile plans 1, 3 and 7 days on the bundled recipes. Micronutrient goals are met over the whole plan. They are targets: the plan gets as close as it can and lists any shortfall. To make the planner fail rather than miss a goal, list it under `micronutrient_must_meet` in your profile. For USDA API mode, see [USAGE.md](USAGE.md#api-mode-setup).
 
 ### Configure and run
 
@@ -48,7 +48,7 @@ This uses the bundled ingredient database (no API key). The example profile plan
    ```bash
    python3 plan_meals.py --days 3
    ```
-   `--days` is 1–7 (default 1). Micronutrient goals are met over the whole plan, so a 1-day plan must meet every goal in one day; if a short plan fails, plan more days, or lower or remove goals. Output is Markdown by default. Use `--output json` for JSON, or see below for more options.
+   `--days` is 1–7 (default 1). Micronutrient goals are met over the whole plan, so longer plans get closer to them. Only goals under `micronutrient_must_meet` can fail a plan; if one does, plan more days, lower it, or take it off that list. Output is Markdown by default. Use `--output json` for JSON, or see below for more options.
 
 **More detail:** [QUICK_START.md](QUICK_START.md) for a short run-through; [USAGE.md](USAGE.md) for all CLI options, API mode, and the REST API.
 
@@ -66,7 +66,7 @@ No API key or network access is required; USDA-dependent tests use mocks.
 
 ## Current state
 
-The planner recommends meals over a **planning horizon of 1–7 days** from your recipe list. Ingredient nutrition is provided by a **provider abstraction** (local JSON or USDA API), and a phase-based planner enforces macro and micronutrient constraints. In practice:
+The planner recommends meals over a **planning horizon of 1–7 days** from your recipe list. Ingredient nutrition is provided by a **provider abstraction** (local JSON or USDA API), and a phase-based planner enforces macro limits, daily upper limits and must-meet micronutrients. In practice:
 
 - **User profile:** Daily calories, protein, fat range, carbs, schedule (per-day `MealSlot` lists), activity context, excluded ingredients, pinned assignments, optional `max_daily_calories`, and optional micronutrient targets / upper limits.
 - **Recipe scoring:** Nutrition fit, cooking time vs schedule, preferences (likes/dislikes/allergies via exclusions), and micronutrient contribution, via a composite score and deterministic ordering.

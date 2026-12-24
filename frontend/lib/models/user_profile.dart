@@ -332,6 +332,9 @@ class UserProfile {
   final MicronutrientGoals micronutrientGoals;
   /// τ: prorated weekly micronutrient floor vs RDI (see `nutrition_goals.micronutrient_weekly_min_fraction` in YAML).
   final double micronutrientWeeklyMinFraction;
+  /// Nutrient keys whose goal a plan has to reach. Every other goal is soft: the
+  /// planner aims for it and reports a shortfall.
+  final List<String> micronutrientMustMeet;
   final String ingredientApiKey;
   final String llmApiKey;
   /// Backend uses OpenAI-compatible `LLM_BASE_URL` by default; must match [LlmConfigProvider] allow-list.
@@ -352,6 +355,7 @@ class UserProfile {
     this.allergies = const [],
     this.micronutrientGoals = const MicronutrientGoals(),
     this.micronutrientWeeklyMinFraction = 1.0,
+    this.micronutrientMustMeet = const [],
     this.ingredientApiKey = '',
     this.llmApiKey = '',
     this.llmProvider = 'openai_compatible',
@@ -379,6 +383,16 @@ class UserProfile {
     return v.isEmpty ? null : v;
   }
 
+  /// [micronutrientMustMeet] limited to nutrients with a goal, which is what
+  /// `PlanRequest.micronutrient_must_meet` accepts.
+  List<String> get planMicronutrientMustMeet {
+    final goals = micronutrientGoals.toPlanMicronutrientGoals() ?? const {};
+    return [
+      for (final key in goals.keys)
+        if (micronutrientMustMeet.contains(key)) key,
+    ];
+  }
+
   UserProfile copyWith({
     double? calories,
     double? proteinG,
@@ -394,6 +408,7 @@ class UserProfile {
     List<String>? allergies,
     MicronutrientGoals? micronutrientGoals,
     double? micronutrientWeeklyMinFraction,
+    List<String>? micronutrientMustMeet,
     String? ingredientApiKey,
     String? llmApiKey,
     String? llmProvider,
@@ -427,6 +442,8 @@ class UserProfile {
       micronutrientWeeklyMinFraction:
           micronutrientWeeklyMinFraction ??
               this.micronutrientWeeklyMinFraction,
+      micronutrientMustMeet:
+          micronutrientMustMeet ?? this.micronutrientMustMeet,
       ingredientApiKey: ingredientApiKey ?? this.ingredientApiKey,
       llmApiKey: llmApiKey ?? this.llmApiKey,
       llmProvider: llmProvider ?? this.llmProvider,
@@ -449,6 +466,7 @@ class UserProfile {
         'allergies': allergies,
         'micronutrient_goals': micronutrientGoals.toJson(),
         'micronutrient_weekly_min_fraction': micronutrientWeeklyMinFraction,
+        'micronutrient_must_meet': micronutrientMustMeet,
         'ingredient_api_key': ingredientApiKey,
         'llm_api_key': llmApiKey,
         'llm_provider': llmProvider,
@@ -498,6 +516,8 @@ class UserProfile {
       micronutrientWeeklyMinFraction:
           (json['micronutrient_weekly_min_fraction'] as num?)?.toDouble() ??
               1.0,
+      micronutrientMustMeet:
+          List<String>.from(json['micronutrient_must_meet'] ?? const []),
       ingredientApiKey: json['ingredient_api_key'] as String? ?? '',
       llmApiKey: json['llm_api_key'] as String? ?? '',
       llmProvider: json['llm_provider'] as String? ?? 'openai_compatible',
@@ -561,6 +581,12 @@ class UserProfile {
       );
     }
 
+    final mustMeetRaw = data['micronutrient_must_meet'];
+    final mustMeet = [
+      if (mustMeetRaw is List)
+        for (final key in mustMeetRaw) key.toString(),
+    ];
+
     final demographic = normalizeDemographic(data['demographic']?.toString());
 
     final proteinPct =
@@ -585,6 +611,7 @@ class UserProfile {
       allergies: allergies,
       micronutrientGoals: microGoals,
       micronutrientWeeklyMinFraction: tau,
+      micronutrientMustMeet: mustMeet,
       ingredientApiKey: '',
       llmApiKey: '',
       llmProvider: 'openai_compatible',

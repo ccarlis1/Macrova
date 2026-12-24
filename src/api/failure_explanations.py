@@ -80,7 +80,7 @@ _TABLE: Dict[Tuple[str, Optional[str]], Tuple[str, str]] = {
     ),
     ("FM-4", None): (
         "The available recipes can't provide enough {nutrients} over the plan.",
-        "Add recipes rich in {nutrients}, or lower those goals.",
+        "Add recipes rich in {nutrients}, lower those goals, or stop marking them must-meet.",
     ),
     ("FM-5", None): (
         "The planner ran out of attempts before finding a plan. That doesn't mean no plan exists.",

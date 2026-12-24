@@ -29,6 +29,7 @@ _PROFILE_TO_PLAN_REQUEST: dict[str, str] = {
     "excluded_ingredients": "allergies|disliked_foods",
     "micronutrient_targets": "micronutrient_goals",
     "micronutrient_weekly_min_fraction": "micronutrient_weekly_min_fraction",
+    "micronutrient_must_meet": "micronutrient_must_meet",
     "dietary_flags": "dietary_flags",
 }
 

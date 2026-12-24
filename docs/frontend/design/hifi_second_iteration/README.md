@@ -47,9 +47,18 @@ Required tags use near-black #201727. Preferred tags use slate #59616A. The two 
 - The tagline is “A simpler way to eat well.” The clickable prototype uses a local photo example for Pancakes. The prior typography comparison is retained as a design reference.
 
 
+## Micronutrient goals
+
+- **Plan · Today** names vitamin E and potassium in advisories. Open the message to see Plan totals. Vitamin D is below its goal but above the 90% advisory threshold.
+- **Plan · Goals met** and **Plan · Several shortfalls** demonstrate when the message disappears, when the list is shortened and when sodium exceeds its limit.
+- **Problem · Micronutrients** opens a required iron failure. Tap Stop requiring it, turn off Required, save and re-plan.
+- **Profile · Above upper limit** shows an invalid iron requirement. Clear the amount to remove the switch. **Setup · Required iron** shows where to review it before generating.
+
+The prototype uses a local snapshot of the four groups in the repo’s December 23 reference tables. Changing groups refreshes untouched defaults and preserves edited values and required goals. Only Profile can mark a goal Required. The example compares the sample meals with goals across the whole plan. It does not search for a different combination of recipes.
+
 ## Browser review
 
-The 87 picker entries are starting points. Many states share one entry. For example, use **Setup · Place leftovers** to fill the final serving, **Setup · Tagged meal** to change required and preferred tags, and **Profile · Limit on** to test blank, fractional or zero limits. The picker sits outside the phone interface. All controls inside the phone work with local examples.
+The 92 picker entries are starting points. Many states share one entry. For example, use **Setup · Place leftovers** to fill the final serving, **Setup · Tagged meal** to change required and preferred tags, and **Profile · Limit on** to test blank, fractional or zero limits. The picker sits outside the phone interface. All controls inside the phone work with local examples.
 
 Chrome checks covered all 11 journeys at 360 × 800 px and checked the initial layout of every picker entry at both 360 and 430 px. Additional checks compared each day and the week against the supplied totals, tested resume, batch counts, failure links and the return from Settings to ingredient search. These checks do not constitute a full accessibility audit or testing on physical phones.
 

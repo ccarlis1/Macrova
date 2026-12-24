@@ -11,7 +11,7 @@ from src.llm.tag_repository import (
     load_hard_eligible_recipe_tag_slugs,
 )
 from src.planning.phase4_scoring import MEAL_ROLE_SLUGS
-from oracle import COOK_CAP, carbs_target, dietary_flag_exclusions
+from oracle import COOK_CAP, carbs_target, dietary_flag_exclusions, must_meet_targets
 SP = Path(__file__).parent / "results"
 LIB = {r["id"]: r for r in json.load(open(BENCH / "recipes.json"))["recipes"]}
 HARD = load_hard_eligible_recipe_tag_slugs(str(BENCH / "recipe_tags.json"))
@@ -73,10 +73,37 @@ def verify(sc, plan):
         b = {r for s, r in enumerate(plan[ks[di]]) if s not in ws[di] and (di, s) not in locked}
         if a & b: v.append(f"d{di-1}->d{di}: HC-8 repeat {sorted(a&b)}")
     tau = p.get("micronutrient_weekly_min_fraction", 1.0)
-    for m, rdi in (p.get("micronutrient_targets") or {}).items():
+    for m, rdi in must_meet_targets(p).items():
         if tot.get(m, 0) < tau * rdi * D - 1e-6: v.append(f"micro {m} {tot.get(m,0):.1f} < floor {tau*rdi*D:.1f}")
     return v
 
+
+
+def nutrient_coverage(sc, plan):
+    """How much of each tracked goal the plan covers, floors aside.
+
+    Returns ``{"mean": m, "short": {nutrient: fraction}}``. Each nutrient counts as
+    min(1, total / (daily goal x days)), so a surplus never hides a gap, and τ is
+    ignored because it only scales hard floors. None when nothing is tracked.
+    """
+    targets = {n: v for n, v in (sc["profile"].get("micronutrient_targets") or {}).items() if v > 0}
+    # Sodium is a limit, not a goal to reach (spec 6.6), unless the scenario requires it.
+    if "sodium_mg" not in sc["profile"].get("micronutrient_must_meet", targets):
+        targets.pop("sodium_mg", None)
+    if not targets:
+        return None
+    D = len(sc["schedule_days"])
+    tot = {n: 0.0 for n in targets}
+    for rids in plan.values():
+        for rid in rids:
+            micros = LIB[rid]["nutrition"]["micronutrients"]
+            for n in targets:
+                tot[n] += micros.get(n, 0.0)
+    frac = {n: tot[n] / (v * D) for n, v in targets.items()}
+    return {
+        "mean": round(sum(min(1.0, f) for f in frac.values()) / len(frac), 4),
+        "short": {n: round(f, 3) for n, f in frac.items() if f < 1.0 - 1e-9},
+    }
 
 
 def _slot_meal_type(meal: dict, slot_index: int, n_meals: int) -> str:
@@ -210,7 +237,8 @@ def main():
                          stage_exp=e["failure_stage"], oracle={k: v for k, v in (e.get("oracle") or {}).items() if k != "witness_plan"},
                          spec_notes=sc.get("spec_notes"), n_days=len(sc["schedule_days"]),
                          micro=bool(sc["profile"].get("micronutrient_targets")), pins=len(sc.get("pins") or []),
-                         batches=len(sc.get("meal_prep_batches") or []), safety=sc.get("safety_expectation")))
+                         batches=len(sc.get("meal_prep_batches") or []), safety=sc.get("safety_expectation"),
+                         coverage=nutrient_coverage(sc, r["plan"]) if r.get("plan") and r.get("success") else None))
     mt_stats = meal_type_match_stats(RES)
     # Keep compare.json as a list for backward compatibility with diff_results.py;
     # write meal-type stats alongside as meal_type_match.json.
@@ -226,6 +254,10 @@ def main():
             bfast.get("known", 0),
         )
     )
+    covered = [x["coverage"] for x in rows if x["coverage"]]
+    if covered:
+        print("nutrient_coverage: mean={:.1%} over {} plans, {} with every goal met".format(
+            sum(c["mean"] for c in covered) / len(covered), len(covered), sum(not c["short"] for c in covered)))
     for x in rows:
         if x["status"] not in ("MATCH", "ACCEPTABLE") or x["viol"]:
             print(f"{x['id']} [{x['cls']}] exp={x['expected']} got={x['got']} tc={x['tc']} {x['status']} cats={','.join(x['cats'])} D={x['n_days']} micro={x['micro']} pins={x['pins']} b={x['batches']}")

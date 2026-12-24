@@ -17,6 +17,7 @@ from src.data_layer.models import MicronutrientProfile, NutritionProfile, UpperL
 from src.data_layer.upper_limits import validate_daily_upper_limits
 
 from src.planning.micronutrient_policy import (
+    must_meet_targets,
     tau_from_profile,
     weekly_minimum_total,
 )
@@ -391,7 +392,7 @@ def _across_days(
     sequence) supplies the reported micro totals when Pass B prunes every
     sequence before completing one.
     """
-    tracked = dict(profile.micronutrient_targets or {})
+    tracked = must_meet_targets(profile)
     nut_keys = list(tracked) if check_floors else []
     tau = tau_from_profile(profile)
     floors = [weekly_minimum_total(tracked[k], D, tau) for k in nut_keys] if nut_keys else []
@@ -647,7 +648,7 @@ def diagnose_exhausted_search(
         collected.append(list(r.solutions))
 
     workout_slots = [_workout_slots_for_day(profile, schedule, d) for d in range(D)]
-    tracked = dict(profile.micronutrient_targets or {})
+    tracked = must_meet_targets(profile)
     need_floors = bool(tracked) and D > 1
 
     # --- Step 3 Pass A: HC-8 only ---

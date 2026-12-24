@@ -9,8 +9,9 @@ Usage (from repo root):
 
 Clusters come from the "### C<n>" sections of evaluation/reports/benchmark_failure_analysis.md
 (their "**Scenarios:**" line; "**Status:** fixed" marks a closed cluster).
-Exits 1 if any scenario regressed, a disagreement maps to no cluster, or a
-fixed cluster still has disagreements; otherwise 0.
+Exits 1 if any scenario regressed, a plan covers less of its micronutrient goals than
+the baseline, a disagreement maps to no cluster, or a fixed cluster still has
+disagreements; otherwise 0.
 """
 import argparse, json, re, subprocess, sys
 from collections import Counter
@@ -20,6 +21,7 @@ REPO = Path(__file__).resolve().parents[2]
 REL = "evaluation/harness/results/compare.json"
 REPORT = REPO / "evaluation/reports/benchmark_failure_analysis.md"
 AGREE = {"MATCH", "ACCEPTABLE"}
+COVERAGE_TOLERANCE = 0.0005  # mean coverage is rounded to 4 places
 
 
 def load(src):
@@ -95,6 +97,21 @@ def main():
         for x in items:
             print("  " + x)
 
+    # Soft floors never fail a plan, so a verdict can't show a nutrition loss. Coverage can.
+    lower = []
+    higher = 0
+    for sid in sorted(set(O) & set(N)):
+        o, n = (r.get("coverage") for r in (O[sid], N[sid]))
+        if not o or not n:
+            continue
+        if n["mean"] < o["mean"] - COVERAGE_TOLERANCE:
+            lower.append(f"{sid}: {o['mean']:.1%} -> {n['mean']:.1%}  short: {', '.join(n['short'])}")
+        elif n["mean"] > o["mean"] + COVERAGE_TOLERANCE:
+            higher += 1
+    print(f"\nMicronutrient coverage: {len(lower)} lower, {higher} higher")
+    for x in lower:
+        print("  LOWER " + x)
+
     cl = clusters()
     by, unmapped, stale = {}, [], []
     for r in new:
@@ -122,7 +139,7 @@ def main():
         for s in stale:
             print("  " + s)
 
-    return 1 if (regressed or unmapped or stale) else 0
+    return 1 if (regressed or lower or unmapped or stale) else 0
 
 
 if __name__ == "__main__":

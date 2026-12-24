@@ -50,7 +50,7 @@ scene('Plan · No plan yet', () => {
 })
 scene('Plan · Partial', () => {
   day = 2
-  problem = 'target,micro'
+  problem = 'target'
   meals[2][2] = null
   root(home)
 })
@@ -85,6 +85,11 @@ for (const [i, name] of [
     () => {
       day = name === 'batch' ? 3 : name === 'pin' ? 4 : name === 'tag' ? 5 : 2
       problem = name
+      if (name === 'micro') {
+        day = 0
+        profile.goals[14] = 18
+        profile.required[14] = true
+      }
       if (name === 'limit') {
         profile.limitOn = true
         profile.limit = 1900
@@ -321,7 +326,8 @@ scene('Profile · Unrecognised food', () => {
   editProfile(1)
 })
 scene('Profile · Edited goals', () => {
-  profile.goals[2] = 600
+  profile.goals[2] = 800
+  profile.editedGoals[2] = true
   root(profilePage)
   editProfile(2)
   $('details').open = true
@@ -366,6 +372,41 @@ scene('Builder · Expanded nutrition', () => {
 scene('Ingredients · AI results', () => {
   keys.ai = true
   root(library, { tab: 1, query: 'Quinoa, orchard mix, spinach', result: true })
+})
+scene('Plan · Goals met', () => {
+  profile.goals[2] = 500
+  profile.goals[3] = 10
+  profile.goals[18] = 2600
+  root(home)
+})
+scene('Plan · Several shortfalls', () => {
+  profile.goals[0] = 1300
+  profile.goals[1] = 145
+  profile.goals[12] = 1400
+  profile.goals[sodium] = 1000
+  root(home)
+  main.querySelectorAll('details')[1].open = true
+  main.querySelectorAll('details')[1].scrollIntoView()
+})
+scene('Setup · Required iron', () => {
+  profile.required[14] = true
+  root(home)
+  setup()
+  main.querySelector('#commit').nextElementSibling.scrollIntoView()
+})
+scene('Profile · Above upper limit', () => {
+  root(profilePage)
+  editProfile(2)
+  cur.p.goals[14] = 46
+  cur.p.required[14] = true
+  paint()
+  showGoal(14)
+})
+scene('Profile · Pregnancy defaults', () => {
+  profile.group = groups[3]
+  profile.goals = groupGoals[3].slice()
+  root(profilePage)
+  editProfile(2)
 })
 const entries = Object.keys(scenes)
 let index = +location.hash.slice(1) || 0

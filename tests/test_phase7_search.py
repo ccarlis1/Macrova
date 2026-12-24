@@ -86,6 +86,7 @@ def _make_profile(
         pinned_assignments=pinned_assignments or {},
         excluded_ingredients=excluded_ingredients or [],
         micronutrient_targets=micronutrient_targets or {},
+        micronutrient_must_meet=list(micronutrient_targets or {}),  # these tests cover hard floors
         max_daily_calories=max_daily_calories,
         micronutrient_weekly_min_fraction=micronutrient_weekly_min_fraction,
     )

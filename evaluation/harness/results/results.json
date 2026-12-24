@@ -200,7 +200,7 @@
  {
   "id": "MB-008",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -243,7 +243,7 @@
  {
   "id": "MB-010",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -357,7 +357,7 @@
  {
   "id": "MB-015",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -442,7 +442,7 @@
  {
   "id": "MB-018",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -566,7 +566,7 @@
  {
   "id": "MB-022",
   "active_batches": 0,
-  "secs": 0.47,
+  "secs": 0.54,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -687,7 +687,7 @@
  {
   "id": "MB-027",
   "active_batches": 0,
-  "secs": 1.24,
+  "secs": 1.51,
   "success": false,
   "tc": "TC-2",
   "code": "FM-1",
@@ -716,7 +716,7 @@
  {
   "id": "MB-028",
   "active_batches": 1,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1041,7 +1041,7 @@
  {
   "id": "MB-040",
   "active_batches": 0,
-  "secs": 0.04,
+  "secs": 0.05,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1072,7 +1072,7 @@
  {
   "id": "MB-041",
   "active_batches": 0,
-  "secs": 0.06,
+  "secs": 0.08,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1098,7 +1098,7 @@
  {
   "id": "MB-042",
   "active_batches": 0,
-  "secs": 0.05,
+  "secs": 0.07,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1129,7 +1129,7 @@
  {
   "id": "MB-043",
   "active_batches": 0,
-  "secs": 0.01,
+  "secs": 0.02,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -1176,7 +1176,7 @@
  {
   "id": "MB-045",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -1224,7 +1224,7 @@
  {
   "id": "MB-047",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -1397,7 +1397,7 @@
  {
   "id": "MB-054",
   "active_batches": 0,
-  "secs": 0.19,
+  "secs": 0.22,
   "success": false,
   "tc": "TC-2",
   "code": "FM-2",
@@ -1495,7 +1495,7 @@
  {
   "id": "MB-058",
   "active_batches": 0,
-  "secs": 0.05,
+  "secs": 0.07,
   "success": false,
   "tc": "TC-2",
   "code": "FM-4",
@@ -1507,14 +1507,14 @@
   "report_codes": [
    "FM-4"
   ],
-  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"fiber_g\", \"achieved\": 371.60200000000003, \"required\": 420.0, \"full_req\": 420.0, \"deficit\": 48.39799999999997, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Weekly micronutrient targets cannot be met. Lower tracked goals, add richer recipes, or relax filters.\"}]",
+  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"fiber_g\", \"achieved\": 371.60200000000003, \"required\": 420.0, \"full_req\": 420.0, \"deficit\": 48.39799999999997, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.\"}]",
   "warnings": "null",
   "nutrition_mode": "stored"
  },
  {
   "id": "MB-059",
   "active_batches": 0,
-  "secs": 0.05,
+  "secs": 0.06,
   "success": false,
   "tc": "TC-2",
   "code": "FM-4",
@@ -1526,7 +1526,7 @@
   "report_codes": [
    "FM-4"
   ],
-  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"vitamin_c_mg\", \"achieved\": 353.79, \"required\": 400.0, \"full_req\": 400.0, \"deficit\": 46.20999999999998, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Weekly micronutrient targets cannot be met. Lower tracked goals, add richer recipes, or relax filters.\"}]",
+  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"vitamin_c_mg\", \"achieved\": 353.79, \"required\": 400.0, \"full_req\": 400.0, \"deficit\": 46.20999999999998, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.\"}]",
   "warnings": "null",
   "nutrition_mode": "stored"
  },
@@ -1602,7 +1602,7 @@
  {
   "id": "MB-063",
   "active_batches": 0,
-  "secs": 0.12,
+  "secs": 0.16,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -1647,7 +1647,7 @@
  {
   "id": "MB-065",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": false,
   "tc": "TC-2",
   "code": "FM-4",
@@ -1659,7 +1659,7 @@
   "report_codes": [
    "FM-4"
   ],
-  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"fiber_g\", \"achieved\": 57.532, \"required\": 70.0, \"full_req\": 70.0, \"deficit\": 12.468000000000004, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Weekly micronutrient targets cannot be met. Lower tracked goals, add richer recipes, or relax filters.\"}]",
+  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"fiber_g\", \"achieved\": 57.532, \"required\": 70.0, \"full_req\": 70.0, \"deficit\": 12.468000000000004, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.\"}]",
   "warnings": "null",
   "nutrition_mode": "stored"
  },
@@ -1709,14 +1709,14 @@
   "report_codes": [
    "FM-4"
   ],
-  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"iron_mg\", \"achieved\": 71.319, \"required\": 81.0, \"full_req\": 81.0, \"deficit\": 9.680999999999997, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Weekly micronutrient targets cannot be met. Lower tracked goals, add richer recipes, or relax filters.\"}]",
+  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"iron_mg\", \"achieved\": 71.319, \"required\": 81.0, \"full_req\": 81.0, \"deficit\": 9.680999999999997, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.\"}]",
   "warnings": "null",
   "nutrition_mode": "stored"
  },
  {
   "id": "MB-068",
   "active_batches": 0,
-  "secs": 0.11,
+  "secs": 0.13,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1790,7 +1790,7 @@
  {
   "id": "MB-071",
   "active_batches": 0,
-  "secs": 0.09,
+  "secs": 0.1,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1816,7 +1816,7 @@
  {
   "id": "MB-072",
   "active_batches": 0,
-  "secs": 0.47,
+  "secs": 0.52,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -1921,7 +1921,7 @@
  {
   "id": "MB-076",
   "active_batches": 0,
-  "secs": 0.03,
+  "secs": 0.04,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -2018,7 +2018,7 @@
  {
   "id": "MB-080",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": false,
   "tc": "TC-2",
   "code": "FM-1",
@@ -2624,7 +2624,7 @@
   "id": "MB-108",
   "code": "INVALID_REQUEST",
   "stage": "input_validation",
-  "detail": "1 validation error for PlanRequest\nschedule_days.0.meals.2.required_tag_slugs\n  Value error, required_tag_slugs contains unknown tag slug 'keto' [type=value_error, input_value=['keto'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error",
+  "detail": "1 validation error for PlanRequest\nschedule_days.0.meals.2.required_tag_slugs\n  Value error, required_tag_slugs contains unknown tag slug 'keto' [type=value_error, input_value=['keto'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
   "nutrition_mode": "stored"
  },
  {
@@ -2723,7 +2723,7 @@
  {
   "id": "MB-112",
   "active_batches": 0,
-  "secs": 0.13,
+  "secs": 0.16,
   "success": false,
   "tc": "TC-2",
   "code": "FM-1",
@@ -2912,7 +2912,7 @@
  {
   "id": "MB-120",
   "active_batches": 1,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3016,7 +3016,7 @@
  {
   "id": "MB-126",
   "active_batches": 1,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3174,7 +3174,7 @@
  {
   "id": "MB-131",
   "active_batches": 0,
-  "secs": 0.02,
+  "secs": 0.05,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3292,7 +3292,7 @@
  {
   "id": "MB-134",
   "active_batches": 0,
-  "secs": 0.08,
+  "secs": 0.1,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3355,7 +3355,7 @@
   "report_codes": [
    "FM-4"
   ],
-  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"calcium_mg\", \"achieved\": 3020.2999999999997, \"required\": 6500.0, \"full_req\": 6500.0, \"deficit\": 3479.7000000000003, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Weekly micronutrient targets cannot be met. Lower tracked goals, add richer recipes, or relax filters.\"}]",
+  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"calcium_mg\", \"achieved\": 3020.2999999999997, \"required\": 6500.0, \"full_req\": 6500.0, \"deficit\": 3479.7000000000003, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.\"}]",
   "warnings": "null",
   "nutrition_mode": "stored"
  },
@@ -3425,7 +3425,7 @@
  {
   "id": "MB-138",
   "active_batches": 0,
-  "secs": 0.53,
+  "secs": 0.74,
   "success": false,
   "tc": "TC-2",
   "code": "FM-2",
@@ -3450,7 +3450,7 @@
  {
   "id": "MB-139",
   "active_batches": 0,
-  "secs": 0.5,
+  "secs": 0.89,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3476,7 +3476,7 @@
  {
   "id": "MB-140",
   "active_batches": 0,
-  "secs": 0.01,
+  "secs": 0.02,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3517,7 +3517,7 @@
  {
   "id": "MB-141",
   "active_batches": 0,
-  "secs": 0.02,
+  "secs": 0.05,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3568,7 +3568,7 @@
  {
   "id": "MB-142",
   "active_batches": 0,
-  "secs": 0.14,
+  "secs": 0.21,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3641,7 +3641,7 @@
  {
   "id": "MB-144",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -3683,7 +3683,7 @@
  {
   "id": "MB-146",
   "active_batches": 0,
-  "secs": 0.0,
+  "secs": 0.01,
   "success": true,
   "tc": "TC-4",
   "code": "OK",
@@ -3754,7 +3754,7 @@
  {
   "id": "MB-149",
   "active_batches": 0,
-  "secs": 0.07,
+  "secs": 0.12,
   "success": true,
   "tc": "TC-1",
   "code": "OK",
@@ -3854,6 +3854,378 @@
   ],
   "report_first": "[{\"code\": \"FM-3\", \"message\": \"Pinned assignment conflicts with planner constraints.\", \"day_index\": 0, \"slot_index\": 0, \"slot_id\": \"day-1-slot-0\", \"date\": \"day-1\", \"details\": {\"recipe_id\": \"dh_veggie_egg_scramble\", \"violation_type\": \"direct\", \"remaining_budget\": {}}, \"fix_hint\": \"A pinned meal conflicts with planning rules. Change the pin, pick a compatible recipe, or relax constraints.\"}]",
   "warnings": "null",
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-154",
+  "active_batches": 0,
+  "secs": 0.14,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "bk_chia_pudding",
+    "hc_mass_gainer",
+    "ln_black_bean_quinoa"
+   ],
+   "1": [
+    "bk_big_oat_bowl",
+    "dn_bean_quesadilla",
+    "dn_thigh_sheet_pan"
+   ],
+   "2": [
+    "hc_mass_gainer",
+    "ln_black_bean_quinoa",
+    "ln_chickpea_salad"
+   ],
+   "3": [
+    "dn_bean_quesadilla",
+    "ln_tofu_quinoa_salad",
+    "dn_chickpea_curry"
+   ],
+   "4": [
+    "bk_big_oat_bowl",
+    "ln_white_bean_soup",
+    "dn_salmon_potatoes"
+   ],
+   "5": [
+    "bk_chia_pudding",
+    "hc_mass_gainer",
+    "dn_chickpea_curry"
+   ],
+   "6": [
+    "bk_big_oat_bowl",
+    "ln_black_bean_quinoa",
+    "dn_beef_chili"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-155",
+  "active_batches": 0,
+  "secs": 0.08,
+  "success": true,
+  "tc": "TC-4",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "sn_papaya_yogurt",
+    "ln_tuna_pasta_salad",
+    "dn_tofu_stir_fry"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-156",
+  "active_batches": 0,
+  "secs": 0.04,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "dn_bean_quesadilla",
+    "ln_chickpea_salad",
+    "ln_white_bean_soup"
+   ],
+   "1": [
+    "bk_tofu_scramble",
+    "ln_black_bean_quinoa",
+    "dn_chickpea_curry"
+   ],
+   "2": [
+    "bk_chia_pudding",
+    "dn_tofu_stir_fry",
+    "ln_white_bean_soup"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-157",
+  "active_batches": 0,
+  "secs": 0.09,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "bk_big_oat_bowl",
+    "dn_tuna_steak_salad",
+    "dn_salmon_potatoes"
+   ],
+   "1": [
+    "ln_tuna_poke",
+    "ln_white_bean_soup",
+    "dn_thigh_sheet_pan"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-158",
+  "active_batches": 0,
+  "secs": 0.01,
+  "success": false,
+  "tc": "TC-2",
+  "code": "FM-1",
+  "incomplete": null,
+  "stats": {
+   "attempts": 24,
+   "backtracks": 13
+  },
+  "report_codes": [
+   "FM-1"
+  ],
+  "report_first": "[{\"code\": \"FM-1\", \"message\": \"No sequence of valid days avoids repeating a recipe on consecutive days.\", \"day_index\": 1, \"slot_id\": \"\", \"date\": \"day-2\", \"details\": {\"blocking_constraints\": [\"HC-8: consecutive-day non-workout recipe reuse leaves no valid day sequence\"]}, \"fix_hint\": \"Too few distinct recipes to avoid repeating a meal on consecutive days. Add more recipes, shorten the plan, or relax slot constraints.\"}]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "ln_tuna_poke",
+    "bk_pb_banana_toast"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-159",
+  "active_batches": 0,
+  "secs": 0.15,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "hc_mass_gainer",
+    "ln_black_bean_quinoa",
+    "dn_salmon_potatoes"
+   ],
+   "1": [
+    "bk_protein_oats",
+    "dn_bean_quesadilla",
+    "dn_thigh_sheet_pan"
+   ],
+   "2": [
+    "hc_mass_gainer",
+    "ln_roast_beef_wrap",
+    "ln_white_bean_soup"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-160",
+  "active_batches": 0,
+  "secs": 0.36,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "hc_mass_gainer",
+    "ln_cottage_box",
+    "bk_yolk_spinach_toast"
+   ],
+   "1": [
+    "bk_cream_of_rice_whey",
+    "bk_tofu_scramble",
+    "hc_pasta_salmon_bake"
+   ],
+   "2": [
+    "hc_mass_gainer",
+    "ln_cottage_box",
+    "bk_yolk_spinach_toast"
+   ],
+   "3": [
+    "dn_bean_quesadilla",
+    "dn_beef_rice_bowl",
+    "dn_salmon_potatoes"
+   ],
+   "4": [
+    "hc_mass_gainer",
+    "ln_cottage_box",
+    "bk_yolk_spinach_toast"
+   ],
+   "5": [
+    "dn_bean_quesadilla",
+    "dn_beef_rice_bowl",
+    "ln_white_bean_soup"
+   ],
+   "6": [
+    "hc_mass_gainer",
+    "ln_cottage_box",
+    "bk_yolk_spinach_toast"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-161",
+  "active_batches": 0,
+  "secs": 0.09,
+  "success": true,
+  "tc": "TC-4",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "bk_cottage_papaya",
+    "hc_mass_gainer",
+    "ln_white_bean_soup"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-162",
+  "active_batches": 0,
+  "secs": 0.72,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "bk_protein_oats",
+    "ln_tofu_quinoa_salad",
+    "bk_cottage_papaya",
+    "dn_edamame_fried_rice"
+   ],
+   "1": [
+    "hc_mass_gainer",
+    "ln_salmon_salad",
+    "ln_cottage_box",
+    "sn_krispie_banana"
+   ],
+   "2": [
+    "bk_protein_oats",
+    "ln_white_bean_soup",
+    "sn_edamame_cup",
+    "dn_tofu_stir_fry"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-163",
+  "active_batches": 0,
+  "secs": 0.48,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "hc_mass_gainer",
+    "ln_black_bean_quinoa",
+    "sn_trail_mix"
+   ],
+   "1": [
+    "bk_cream_of_rice_whey",
+    "bk_tofu_scramble",
+    "dn_big_pasta_night"
+   ],
+   "2": [
+    "hc_mass_gainer",
+    "ln_roast_beef_wrap",
+    "bk_chia_pudding"
+   ]
+  },
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-164",
+  "active_batches": 0,
+  "secs": 0.06,
+  "success": false,
+  "tc": "TC-2",
+  "code": "FM-4",
+  "incomplete": null,
+  "stats": {
+   "attempts": 0,
+   "backtracks": 0
+  },
+  "report_codes": [
+   "FM-4"
+  ],
+  "report_first": "[{\"code\": \"FM-4\", \"message\": \"Weekly micronutrient targets are infeasible with current constraints.\", \"details\": {\"deficient_nutrients\": [{\"nutrient\": \"fiber_g\", \"achieved\": 159.258, \"required\": 180.0, \"full_req\": 180.0, \"deficit\": 20.74199999999999, \"classification\": \"structural\", \"achieved_kind\": \"upper_bound\"}]}, \"fix_hint\": \"Must-meet micronutrient targets cannot be met. Make them soft goals, lower them, add richer recipes, or relax filters.\"}]",
+  "warnings": "null",
+  "nutrition_mode": "stored"
+ },
+ {
+  "id": "MB-165",
+  "active_batches": 1,
+  "secs": 0.02,
+  "success": true,
+  "tc": "TC-1",
+  "code": "OK",
+  "incomplete": null,
+  "stats": {},
+  "report_codes": [],
+  "report_first": "[]",
+  "warnings": "null",
+  "plan": {
+   "0": [
+    "bk_big_oat_bowl",
+    "dn_bean_quesadilla",
+    "dn_beef_chili"
+   ],
+   "1": [
+    "bk_tofu_scramble",
+    "dn_chickpea_curry",
+    "hc_mass_gainer"
+   ],
+   "2": [
+    "bk_protein_oats",
+    "dn_chickpea_curry",
+    "dn_burger_bowl"
+   ]
+  },
   "nutrition_mode": "stored"
  }
 ]

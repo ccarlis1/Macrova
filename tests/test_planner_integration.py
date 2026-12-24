@@ -127,6 +127,7 @@ class TestPlanMealsStructuralInfeasibility:
             excluded_ingredients=[],
             liked_foods=[],
             micronutrient_targets={"iron_mg": 1e6},
+            micronutrient_must_meet=["iron_mg"],
         )
         zero_iron = MicronutrientProfile(iron_mg=0.0)
         pool = [

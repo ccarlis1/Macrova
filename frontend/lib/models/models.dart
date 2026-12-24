@@ -1,7 +1,59 @@
 import 'micronutrient_metadata.dart';
 import 'user_profile.dart';
 
+/// A goal reached less than this far is named in the plan's shortfall line.
+/// Plan totals still shows every goal under 100%.
+const kLowNutrientFraction = 0.9;
+
+/// Nutrient keys under [kLowNutrientFraction] of their goal, shortest first,
+/// from the `micronutrient_soft_deficit` of `/api/v1/plan` [warnings]. Sodium
+/// is a limit, so it is never short.
+List<String> lowNutrientKeys(dynamic warnings) {
+  if (warnings is! Map) return const [];
+  final deficits = warnings['micronutrient_soft_deficit'];
+  if (deficits is! List) return const [];
+  final low = <(String, double)>[];
+  for (final item in deficits) {
+    if (item is! Map) continue;
+    final key = item['nutrient'];
+    final fraction = item['fraction_of_full'];
+    if (key is! String || fraction is! num) continue;
+    if (micronutrientIsLimitKey(key)) continue;
+    if (fraction < kLowNutrientFraction) low.add((key, fraction.toDouble()));
+  }
+  // Ties go by key so the line does not change between runs.
+  low.sort((a, b) {
+    final byFraction = a.$2.compareTo(b.$2);
+    return byFraction != 0 ? byFraction : a.$1.compareTo(b.$1);
+  });
+  return [for (final e in low) e.$1];
+}
+
+/// "This plan is low in vitamin E and potassium.", naming up to three of
+/// [keys] and counting the rest. Null when [keys] is empty.
+String? lowNutrientSentence(List<String> keys) {
+  if (keys.isEmpty) return null;
+  // Mid-sentence case; "B1 thiamine" keeps its capital B.
+  String name(String key) {
+    final label = micronutrientLabelForKey(key);
+    return RegExp(r'^B\d').hasMatch(label)
+        ? 'B${label.substring(1).toLowerCase()}'
+        : label
+            .replaceFirst('Vitamin', 'vitamin')
+            .replaceFirstMapped(
+                RegExp(r'^(?!vitamin)[A-Z]'), (m) => m[0]!.toLowerCase());
+  }
+
+  final names = [for (final k in keys.take(3)) name(k)];
+  if (keys.length > 3) names.add('${keys.length - 3} more');
+  final list = names.length == 1
+      ? names.single
+      : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
+  return 'This plan is low in $list.';
+}
+
 /// Turn `/api/v1/plan` [warnings] (object or list) into user-facing lines.
+/// Nutrient shortfalls are not among them: see [lowNutrientKeys].
 List<String> formatPlanApiWarnings(dynamic w) {
   if (w == null) return [];
   if (w is List) {
@@ -23,11 +75,6 @@ List<String> formatPlanApiWarnings(dynamic w) {
     return n.toString();
   }
 
-  String fmtPct(dynamic n) {
-    if (n is num) return '${(100 * n.toDouble()).toStringAsFixed(0)}%';
-    return n?.toString() ?? '?';
-  }
-
   final t = m['type']?.toString();
   if (t == 'sodium_advisory') {
     out.add(
@@ -38,26 +85,6 @@ List<String> formatPlanApiWarnings(dynamic w) {
   } else if (t == 'sodium_advisory_text') {
     final msg = m['message']?.toString();
     if (msg != null && msg.isNotEmpty) out.add(msg);
-  }
-
-  final soft = m['micronutrient_soft_deficit'];
-  if (soft is List && soft.isNotEmpty) {
-    out.add(
-      'Below your full micronutrient goals over this plan:',
-    );
-    for (final raw in soft) {
-      if (raw is Map) {
-        final item = Map<String, dynamic>.from(raw);
-        final key = item['nutrient']?.toString() ?? '?';
-        final label = micronutrientLabelForKey(key);
-        final unit = micronutrientUnitForKey(key);
-        final um = unit.isNotEmpty ? ' $unit' : '';
-        out.add(
-          '  • $label: ${fmtNum(item['achieved'])}$um / ${fmtNum(item['full_req'])}$um '
-          '(${fmtPct(item['fraction_of_full'])} of the goal)',
-        );
-      }
-    }
   }
 
   if (out.isEmpty && m.isNotEmpty) {
@@ -725,6 +752,12 @@ class MealPlan {
   /// it failed), where the server's [warnings] are not shown.
   final List<String> syncWarnings;
 
+  /// Nutrients under [kLowNutrientFraction] of their goal, shortest first.
+  final List<String> lowNutrients;
+
+  /// A successful plan has something to tell the user about.
+  bool get hasAdvisories => warnings.isNotEmpty || lowNutrients.isNotEmpty;
+
   /// This plan with [sync] as [syncWarnings], prepended to [warnings].
   MealPlan withSyncWarnings(List<String> sync) => _copy(
         warnings: [...sync, ...warnings],
@@ -748,6 +781,7 @@ class MealPlan {
         failureCause: failureCause,
         terminationCode: terminationCode,
         syncWarnings: List.unmodifiable(syncWarnings ?? this.syncWarnings),
+        lowNutrients: lowNutrients,
       );
 
   /// All meals in plan order (flattened). Legacy / simple UIs.
@@ -767,6 +801,7 @@ class MealPlan {
     this.failureCause,
     this.terminationCode,
     this.syncWarnings = const [],
+    this.lowNutrients = const [],
   });
 
   static Map<String, double> _microMapFromJson(dynamic raw) {
@@ -1006,6 +1041,7 @@ class MealPlan {
       totalNutrition: totalNutrition,
       goals: goals,
       warnings: warnings,
+      lowNutrients: lowNutrientKeys(w),
       days: days,
       planStatus: planStatus,
       planStatusMessage: planStatusMessage,

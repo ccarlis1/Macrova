@@ -56,6 +56,14 @@ void main() {
       expect(() => MicronutrientDefaults.fromJson(json), throwsFormatException);
     });
 
+    test('Then the daily upper limits are read', () {
+      final d = MicronutrientDefaults.fromJson(
+        _json('micronutrient_defaults_adult_male.json'),
+      );
+      expect(d.upperLimits['iron_mg'], 45);
+      expect(d.upperLimits.containsKey('potassium_mg'), isFalse);
+    });
+
     test('Given a non-numeric goal, Then a FormatException', () {
       final json = _json('micronutrient_defaults_adult_male.json');
       (json['micronutrient_goals'] as Map<String, dynamic>)['vitamin_c_mg'] =

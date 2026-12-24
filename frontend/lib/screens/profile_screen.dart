@@ -19,13 +19,14 @@ class ProfileScreen extends StatefulWidget {
   static const microDefaultsErrorKey = Key('micronutrient_defaults_error');
   static const microDefaultsRetryKey = Key('micronutrient_defaults_retry');
   static const microDefaultsLeftOutKey = Key('micronutrient_defaults_left_out');
-  static const microTauFieldKey = Key('micronutrient_tau_field');
+  static const microLimitsErrorKey = Key('micronutrient_limits_error');
   static const demographicFieldKey = Key('profile_demographic_field');
 
   /// Key of the goal field for nutrient [key] (e.g. `vitamin_c_mg`).
   static Key microFieldKey(String key) => Key('micronutrient_goal_$key');
-  static Key microMustMeetKey(String key) =>
-      Key('micronutrient_must_meet_$key');
+
+  /// Key of the Required switch for nutrient [key].
+  static Key microRequiredKey(String key) => Key('micronutrient_required_$key');
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -50,9 +51,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Keys match `MicronutrientProfile` / YAML `micronutrient_goals`.
   late final Map<String, TextEditingController> _microCtrls;
 
-  final _micronutrientTauCtrl = TextEditingController();
-  /// Nutrients flagged must-meet. A flag without a goal is not saved.
-  final Set<String> _microMustMeet = {};
+  /// Nutrients marked Required (`micronutrient_must_meet`).
+  final Set<String> _microRequired = {};
 
   // API keys
   final _ingredientApiKeyCtrl = TextEditingController();
@@ -147,11 +147,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       final v = (microJson[e.key] as num?)?.toDouble() ?? 0;
       _microCtrls[e.key]!.text = _nonZeroNum(v);
     }
-    _micronutrientTauCtrl.text =
-        _formatDecimal(profile.micronutrientWeeklyMinFraction);
-    _microMustMeet
+    _microRequired
       ..clear()
-      ..addAll(profile.micronutrientMustMeet);
+      // A limit has no switch, so a requirement an older build saved for one
+      // (sodium) is dropped by the next save. Its goal value stays.
+      ..addAll(profile.micronutrientMustMeet
+          .where((k) => !micronutrientIsLimitKey(k)));
     _ingredientApiKeyCtrl.text = profile.ingredientApiKey;
     _llmApiKeyCtrl.text = profile.llmApiKey;
     final prov = profile.llmProvider.trim().toLowerCase();
@@ -175,12 +176,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// default. Goals the user entered (or saved) are never replaced.
   bool _canApplyDefault() => _microFromDefault || _microGoalsEmpty();
 
-  /// Fills the goal fields and τ with the selected demographic's server
-  /// default (BE-20) when [_canApplyDefault]. "Not set" fetches nothing and
-  /// leaves the fields as they are. Nothing is saved until the user saves.
+  /// Fetches the selected demographic's server defaults (BE-20), whose upper
+  /// limits check Required goals, and fills the goal fields with them when
+  /// [_canApplyDefault]. "Not set" fetches nothing and leaves the fields as
+  /// they are. Nothing is saved until the user saves.
   Future<void> _maybeApplyDefault() async {
     final demographic = _demographicGroup;
-    if (demographic.isEmpty || !_canApplyDefault()) return;
+    if (demographic.isEmpty) return;
     final defaults = await context
         .read<ProfileProvider>()
         .loadMicronutrientDefaults(demographic);
@@ -196,15 +198,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
       for (final e in kMicronutrientsInDisplayOrder) {
         _microCtrls[e.key]!.text = _nonZeroNum(defaults.goals[e.key] ?? 0);
       }
-      _micronutrientTauCtrl.text = _formatDecimal(defaults.weeklyMinFraction);
       _microFromDefault = true;
       _appliedDefault = defaults;
     });
   }
 
-  /// A goal or τ was typed: the fields are the user's own from now on.
-  void _onMicroEdited(String _) {
-    setState(() => _microFromDefault = false);
+  /// A goal was typed: the fields are the user's own from now on. A cleared
+  /// goal is no longer Required.
+  void _onMicroEdited(String key) {
+    setState(() {
+      _microFromDefault = false;
+      if (!_hasMicroGoal(key)) _microRequired.remove(key);
+    });
+  }
+
+  void _setRequired(String key, bool required) {
+    setState(() {
+      // A switch is the user's own choice: another group's default must not
+      // replace the goal it applies to.
+      _microFromDefault = false;
+      required ? _microRequired.add(key) : _microRequired.remove(key);
+    });
+  }
+
+  /// Refuses a Required goal above the group's daily upper limit, which no
+  /// plan could meet. Passes while the limits are not loaded.
+  String? _requiredGoalValidator(MicronutrientFieldDisplay m) {
+    if (!_microRequired.contains(m.key)) return null;
+    final goal = double.tryParse(_microCtrls[m.key]!.text.trim()) ?? 0;
+    final limit = context
+        .read<ProfileProvider>()
+        .micronutrientDefaultsFor(_demographicGroup)
+        ?.upperLimits[m.key];
+    if (limit == null || goal <= limit) return null;
+    return 'Above your daily upper limit of ${_formatDecimal(limit)} ${m.unit}';
   }
 
   void _recomputeDerivedCarbs() {
@@ -247,7 +274,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     for (final c in _microCtrls.values) {
       c.dispose();
     }
-    _micronutrientTauCtrl.dispose();
     _ingredientApiKeyCtrl.dispose();
     _llmApiKeyCtrl.dispose();
     _allergyCtrl.dispose();
@@ -291,8 +317,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       };
 
   UserProfile _buildProfile() {
-    final tau =
-        double.tryParse(_micronutrientTauCtrl.text.trim()) ?? 1.0;
     final fatMin = double.tryParse(_fatGMinCtrl.text.trim()) ?? 60;
     final fatMax = double.tryParse(_fatGMaxCtrl.text.trim()) ?? 74;
     final calories = double.tryParse(_caloriesCtrl.text.trim()) ?? 2000;
@@ -313,10 +337,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       demographicGroup: _demographicGroup,
       allergies: List.from(_allergies),
       micronutrientGoals: MicronutrientGoals.fromStringMap(_microRawFromControllers()),
-      micronutrientWeeklyMinFraction: tau.clamp(1e-6, 1.0),
       micronutrientMustMeet: [
         for (final e in kMicronutrientsInDisplayOrder)
-          if (_microMustMeet.contains(e.key) && _hasMicroGoal(e.key)) e.key,
+          if (_microRequired.contains(e.key) && _hasMicroGoal(e.key)) e.key,
       ],
       ingredientApiKey: _ingredientApiKeyCtrl.text.trim(),
       llmApiKey: _llmApiKeyCtrl.text.trim(),
@@ -325,6 +348,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _save() async {
+    // The limits may still be loading, or have failed: try once more so a
+    // Required goal is checked before it is stored.
+    if (_microRequired.isNotEmpty && _demographicGroup.isNotEmpty) {
+      await context
+          .read<ProfileProvider>()
+          .loadMicronutrientDefaults(_demographicGroup);
+      if (!mounted) return;
+    }
     if (!_formKey.currentState!.validate()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -414,14 +445,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return null;
   }
 
-  String? _tauValidator(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Required';
-    final v = double.tryParse(value.trim());
-    if (v == null) return 'Enter a valid number';
-    if (v <= 0 || v > 1) return 'Use a value between 0 and 1 (exclusive of 0)';
-    return null;
-  }
-
   Widget _microRow(List<MicronutrientFieldDisplay> fields) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,34 +464,43 @@ class _ProfileScreenState extends State<ProfileScreen> {
       (double.tryParse(_microCtrls[key]!.text.trim()) ?? 0) > 0;
 
   Widget _microField(MicronutrientFieldDisplay m) {
-    final hasGoal = _hasMicroGoal(m.key);
-    final mustMeet = hasGoal && _microMustMeet.contains(m.key);
-    return TextFormField(
+    final field = TextFormField(
       key: ProfileScreen.microFieldKey(m.key),
       controller: _microCtrls[m.key],
       decoration: InputDecoration(
         labelText: m.label,
         suffixText: m.unit,
-        suffixIcon: !hasGoal
-            ? null
-            : IconButton(
-                key: ProfileScreen.microMustMeetKey(m.key),
-                isSelected: mustMeet,
-                icon: const Icon(Icons.flag_outlined),
-                selectedIcon: Icon(
-                  Icons.flag,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                tooltip: mustMeet
-                    ? '${m.label} is must-meet. Tap to make it a goal'
-                    : 'Make ${m.label} must-meet',
-                onPressed: () => setState(() => mustMeet
-                    ? _microMustMeet.remove(m.key)
-                    : _microMustMeet.add(m.key)),
-              ),
+        errorMaxLines: 3,
       ),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      onChanged: _onMicroEdited,
+      // Shown as soon as the switch or the value makes it true.
+      autovalidateMode: AutovalidateMode.always,
+      validator: (_) => _requiredGoalValidator(m),
+      onChanged: (_) => _onMicroEdited(m.key),
+    );
+    // A limit has no switch.
+    final hasSwitch = !m.isLimit && _hasMicroGoal(m.key);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field,
+        if (hasSwitch)
+          MergeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Required',
+                    style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(width: MacrovaSpacing.xs),
+                Switch(
+                  key: ProfileScreen.microRequiredKey(m.key),
+                  value: _microRequired.contains(m.key),
+                  onChanged: (v) => _setRequired(m.key, v),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 
@@ -509,6 +541,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ));
         }
+      }
+    }
+    // With the user's own goals nothing is filled in, but a Required goal
+    // still needs the limits.
+    if (d.isNotEmpty && !_canApplyDefault() && _microRequired.isNotEmpty) {
+      final error = provider.micronutrientDefaultsError(d);
+      if (error != null) {
+        out.add(Row(
+          key: ProfileScreen.microLimitsErrorKey,
+          children: [
+            Expanded(
+              child: Text(
+                'Couldn\'t load the daily upper limits for $label, so '
+                'required goals aren\'t checked against them. $error',
+                style: caption,
+              ),
+            ),
+            const SizedBox(width: MacrovaSpacing.sm),
+            TextButton(
+              onPressed: _maybeApplyDefault,
+              child: const Text('Retry'),
+            ),
+          ],
+        ));
       }
     }
     final applied = _appliedDefault;
@@ -828,9 +884,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     // Micronutrient Goals (parity with config/user_profile.yaml)
                     const SectionHeader(title: 'Micronutrient Goals (daily)'),
                     Text(
-                      'Plans get as close to these as they can and list any '
-                      'shortfall. Flag a goal to make it must-meet: the plan '
-                      'then fails rather than miss it.',
+                      'Plans must reach required goals.',
                       style: MacrovaTypography.caption(tokens.inkTertiary),
                     ),
                     const SizedBox(height: MacrovaSpacing.sm),
@@ -841,19 +895,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _microSection('Minerals', minerals),
                     const SizedBox(height: MacrovaSpacing.xl),
                     _microSection('Other', other),
-                    const SizedBox(height: MacrovaSpacing.lg),
-                    TextFormField(
-                      key: ProfileScreen.microTauFieldKey,
-                      controller: _micronutrientTauCtrl,
-                      onChanged: _onMicroEdited,
-                      decoration: const InputDecoration(
-                        labelText: 'Must-meet weekly min fraction (τ)',
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      validator: _tauValidator,
-                    ),
                     const SizedBox(height: MacrovaSpacing.xlAlt),
 
                     // API Configuration

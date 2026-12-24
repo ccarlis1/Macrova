@@ -23,11 +23,16 @@ class MicronutrientDefaults {
   /// τ for the default goals.
   final double weeklyMinFraction;
 
+  /// Nutrient key -> the daily upper limit the planner enforces for
+  /// [demographic]. Nutrients without one are absent.
+  final Map<String, double> upperLimits;
+
   const MicronutrientDefaults({
     required this.demographic,
     required this.goals,
     this.leftOut = const [],
     required this.weeklyMinFraction,
+    this.upperLimits = const {},
   });
 
   factory MicronutrientDefaults.fromJson(Map<String, dynamic> json) {
@@ -35,25 +40,32 @@ class MicronutrientDefaults {
     final goals = json['micronutrient_goals'];
     final leftOut = json['left_out'];
     final tau = json['micronutrient_weekly_min_fraction'];
+    final limits = json['upper_limits'];
     if (demographic is! String ||
         goals is! Map ||
+        limits is! Map ||
         leftOut is! List ||
         tau is! num) {
       throw const FormatException(
         'micronutrient defaults need demographic, micronutrient_goals, '
-        'left_out and micronutrient_weekly_min_fraction',
+        'left_out, upper_limits and micronutrient_weekly_min_fraction',
       );
     }
-    final parsed = <String, double>{};
-    goals.forEach((key, value) {
-      if (key is! String || value is! num) {
-        throw const FormatException('micronutrient goal must be key -> number');
-      }
-      parsed[key] = value.toDouble();
-    });
+    Map<String, double> numbers(Map raw) {
+      final out = <String, double>{};
+      raw.forEach((key, value) {
+        if (key is! String || value is! num) {
+          throw const FormatException(
+              'micronutrient amounts must be key -> number');
+        }
+        out[key] = value.toDouble();
+      });
+      return out;
+    }
     return MicronutrientDefaults(
       demographic: demographic,
-      goals: parsed,
+      goals: numbers(goals),
+      upperLimits: numbers(limits),
       leftOut: [
         for (final k in leftOut)
           if (k is String) k

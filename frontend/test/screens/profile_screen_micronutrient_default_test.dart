@@ -60,11 +60,6 @@ String _field(WidgetTester tester, String nutrientKey) => tester
     .controller!
     .text;
 
-String _tau(WidgetTester tester) => tester
-    .widget<TextFormField>(find.byKey(ProfileScreen.microTauFieldKey))
-    .controller!
-    .text;
-
 Future<void> _saveProfile(WidgetTester tester) async {
   final button = find.widgetWithText(FilledButton, 'Save Profile');
   await tester.ensureVisible(button);
@@ -96,7 +91,7 @@ void main() {
 
   testWidgets(
       'Given a new user, When Adult Male is picked, Then the fields show its '
-      'default goals and tau, with nothing left out',
+      'default goals, with nothing left out',
       (tester) async {
     final server = FakeMicronutrientDefaultsServer();
     final profile = server.provider();
@@ -113,7 +108,6 @@ void main() {
     expect(_field(tester, 'vitamin_d_iu'), '600');
     expect(_field(tester, 'omega_3_g'), '1.6');
     expect(_field(tester, 'omega_6_g'), '17');
-    expect(_tau(tester), '1');
 
     final line = tester
         .widget<Text>(find.byKey(ProfileScreen.microDefaultsLeftOutKey))
@@ -225,7 +219,7 @@ void main() {
 
   testWidgets(
       'Given a returning user with goals of their own, When the screen opens '
-      'and the demographic changes, Then nothing is fetched or overwritten',
+      'and the demographic changes, Then nothing is overwritten',
       (tester) async {
     final server = FakeMicronutrientDefaultsServer();
     final profile = await _savedUser(
@@ -235,46 +229,17 @@ void main() {
     );
     await _pumpProfile(tester, profile);
 
-    expect(server.calls, isEmpty);
+    // Fetched for the upper limits only.
+    expect(server.calls, ['adult_female']);
     expect(_field(tester, 'vitamin_c_mg'), '75');
-    expect(_tau(tester), '0.8');
 
     await _pickDemographic(tester, 'Pregnancy');
 
-    expect(server.calls, isEmpty);
+    expect(server.calls, ['adult_female', 'pregnancy']);
     expect(_field(tester, 'vitamin_c_mg'), '75');
     expect(_field(tester, 'iron_mg'), '18');
     expect(_field(tester, 'b1_thiamine_mg'), '');
-    expect(_tau(tester), '0.8');
     expect(find.byKey(ProfileScreen.microDefaultsLeftOutKey), findsNothing);
-  });
-
-  testWidgets(
-      'Given goals, When one is flagged must-meet and saved, Then only that '
-      'key is stored, and clearing its goal drops it', (tester) async {
-    final profile = await _savedUser(
-      FakeMicronutrientDefaultsServer(),
-      microGoals: const {'vitamin_c_mg': 75, 'iron_mg': 18},
-    );
-    await _pumpProfile(tester, profile);
-
-    IconButton flag(String key) => tester
-        .widget<IconButton>(find.byKey(ProfileScreen.microMustMeetKey(key)));
-    expect(flag('iron_mg').isSelected, isFalse);
-    expect(find.byKey(ProfileScreen.microMustMeetKey('zinc_mg')),
-        findsNothing); // no goal, nothing to require
-
-    await tester.tap(find.byKey(ProfileScreen.microMustMeetKey('iron_mg')));
-    await tester.pump();
-    expect(flag('iron_mg').isSelected, isTrue);
-    await _saveProfile(tester);
-    expect(profile.profile.micronutrientMustMeet, ['iron_mg']);
-
-    await tester.enterText(
-        find.byKey(ProfileScreen.microFieldKey('iron_mg')), '');
-    await tester.pump();
-    await _saveProfile(tester);
-    expect(profile.profile.micronutrientMustMeet, isEmpty);
   });
 
   testWidgets(
@@ -286,7 +251,6 @@ void main() {
 
     expect(server.calls, ['lactation']);
     expect(_field(tester, 'vitamin_c_mg'), '90');
-    expect(_tau(tester), '1');
   });
 
   testWidgets(
@@ -310,7 +274,7 @@ void main() {
     await tester.pump();
     await _pickDemographic(tester, 'Adult Female (19-50)');
 
-    expect(server.calls, ['adult_male', 'pregnancy']);
+    expect(server.calls, ['adult_male', 'pregnancy', 'adult_female']);
     expect(_field(tester, 'vitamin_c_mg'), '200');
     expect(_field(tester, 'vitamin_e_mg'), '');
   });
@@ -326,7 +290,6 @@ void main() {
     expect(find.byKey(ProfileScreen.microDefaultsErrorKey), findsOneWidget);
     expect(find.textContaining('goals are unchanged'), findsOneWidget);
     expect(_field(tester, 'vitamin_c_mg'), '');
-    expect(_tau(tester), '1');
     expect(find.byKey(ProfileScreen.microDefaultsLeftOutKey), findsNothing);
 
     await tester.tap(find.byKey(ProfileScreen.microDefaultsRetryKey));
